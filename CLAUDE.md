@@ -26,13 +26,16 @@ Página personal (HTML, CSS y JS puros) que muestra metas, ahorros y deudas como
 ## Privacidad
 
 - Montos y datos personales nunca en código, commits, bitácora ni ejemplos.
+- Fotos de referencia descargadas: en `fotos/` (fuera de Git), con autor y licencia en `fotos/FUENTES.md`.
 - `.gitignore` cubre `datos-iniciales.json`, copias exportadas (`copia-arbol-*.json`, `copias/`), `fotos/`, `PROMPT.md` y `.DS_Store`.
 - Nada de GitHub, push ni publicación sin aprobación de Jhoufran en ese momento. GitHub Pages suele ser público: revisar fugas antes.
 - Sin analíticas ni envío de datos a otros servicios.
 
 ## Diseño
 
-- Ilustración plana, verdes de selva, cielo de amanecer, tierra rojiza; títulos en Lilita One, texto en Nunito Sans.
+- Estilo actual (desde el rediseño del 2026-12-14): escena oscura y de alto contraste, cielo justo antes del amanecer, copa en verdes profundos, tierra rojiza oscura y vetas de luz verde que suben de las raíces al tronco y a las ramas. Títulos en Lilita One, texto en Nunito Sans.
+- La figura de Jhoufran meditando conserva su postura (a él le gusta así).
+- La escena va en capas: `#fondo` (estático), `#luz` (pulsos y esporas animados), `#arbol` (lo que se toca) y `#tiros` (guisantes). Las animaciones van en `#luz` y `#tiros`, que se pausan al abrir un detalle.
 - Dibujos siempre originales (nada de Loki, One Piece, Plantas vs Zombies ni otras marcas).
 - Escribir "soles" completo, nunca "S/". Números como 20,000.
 - Bien en 390 px y en computadora, botones grandes, teclado, "reducir movimiento". Guisantes en capa aparte y pausados al abrir un detalle.

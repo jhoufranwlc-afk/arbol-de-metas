@@ -5,10 +5,10 @@
 
 ## Estado actual
 
-- **Versión:** 3.1 (Etapa 1 escrita, falta la prueba de guardado real).
-- **Qué funciona:** guardado en IndexedDB (datos y fotos reducidas), "Exportar copia" e "Importar copia" con validación y confirmación. Probado sin IndexedDB (modo en memoria): importar, validar, cancelar, exportar, reimportar y foto en el detalle.
-- **Pendiente:** probar que los datos sobreviven al cerrar el navegador, sirviendo la página en `http://localhost:8000`. No se pudo hacer todavía.
-- **Siguiente paso:** esa prueba con Jhoufran y su visto bueno para pasar a la Etapa 2.
+- **Versión:** 4 (rediseño oscuro con vetas de luz).
+- **Qué funciona:** guardado en IndexedDB y copias (Etapa 1, probada por Jhoufran en su Mac). Escena nueva de alto contraste con luz que sube de las raíces a los frutos, figura meditando mejorada y sapos en tonos naturales. Fotos de referencia listas en `fotos/`.
+- **Pendiente:** que Jhoufran vea el rediseño y agregue las fotos de referencia con «Agregar foto». Etapa 2 (orden del código) sin empezar.
+- **Siguiente paso:** visto bueno del rediseño y luego la Etapa 2.
 
 ## Reglas de esta bitácora
 
@@ -20,6 +20,27 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-14 23:55 (Perú) — Rediseño "árbol de la vida" y fotos de referencia
+
+- **Pedido:** Jhoufran confirmó que la Etapa 1 funciona. Pidió un diseño menos infantil, con impacto y contraste, inspirado en el brillo verde que sube desde las raíces por el tronco hasta las ramas (sin copiar el árbol de Loki). Su figura meditando le gusta; mejorarla sin cambiar la postura. Buscar en internet imágenes de referencia para sus metas y deudas.
+- **Hecho:**
+  - Escena en cuatro capas: `#fondo` (cielo, copa, tronco y raíces, estático), `#luz` (pulsos de luz y esporas animados), `#arbol` (frutos, sapos, raíces y línea de tiempo) y `#tiros` (guisantes).
+  - Paleta nueva: cielo casi negro que se aclara hasta el amanecer, estrellas, sol con halo, copa en verdes oscuros con hojas que brillan, corteza oscura con borde iluminado y tierra rojiza oscura.
+  - Vetas de luz: cada raíz tiene una veta que sube por el tronco y sigue la rama hasta su fruto, más cuatro vetas sueltas en el tronco. Brillo fijo en el fondo y pulsos animados en `#luz`. La savia al regar recorre la misma veta.
+  - Figura meditando: misma postura, con aura, sombras en la ropa, orejas, cejas, sonrisa leve, luz en las manos y borde de luz.
+  - Frutos con halo que crece con el avance; etiquetas oscuras con borde de color; raíces con halo; sapos en colores más naturales.
+  - 12 fotos de referencia en `fotos/` (fuera de Git), con fuentes y licencias en `fotos/FUENTES.md`.
+- **Archivos:** `index.html`, `CLAUDE.md` (reglas de diseño), `bitácora.md`, `fotos/` (no entra a Git).
+- **Decisiones:**
+  - Las animaciones van en una capa aparte y sin filtros de desenfoque, para que el celular no tenga que redibujar todo el árbol. El desenfoque solo está en el fondo fijo.
+  - Con "reducir movimiento" no hay pulsos ni esporas; queda el brillo fijo.
+  - Fotos: Wikimedia Commons (licencia libre) siempre que se pudo. La TAILG N10L no está en Commons ni en la web global de TAILG; se tomaron fotos de la web de TAILG Perú, solo para uso personal.
+  - No se buscaron fotos para "Casa de mi mamá", "Mi casa", el terreno ni el préstamo: una foto genérica no los representa. Mejor fotos propias.
+  - Las fotos no se cargaron solas en la página: los datos reales están en el navegador de Jhoufran y no se tocan desde aquí. Se agregan con «Agregar foto» en cada meta.
+- **Probado (panel del navegador, datos inventados, sin IndexedDB):** vista en 1280 px y en 375 px; los pulsos corren y se pausan al abrir un fruto y se reanudan al cerrarlo; al regar, la savia sube y el total se actualiza; agregar una foto de 3000×2000 la guarda en 1600×1067 y se ve en el detalle. Las fuentes de Google no cargan en el panel.
+- **No probado:** Safari ni iPhone real; rendimiento en un celular de verdad; el modo "reducir movimiento" solo se revisó en el código, no en pantalla.
+- **Pendiente:** visto bueno de Jhoufran.
 
 ### 2026-12-14 23:55 (Perú) — Etapa 1: guardado local y copias
 
