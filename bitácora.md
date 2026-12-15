@@ -7,7 +7,7 @@
 
 - **Versión:** 5 (Etapa 3 construida, falta publicarla).
 - **Qué funciona:** app instalable que abre sin internet; sincronización cifrada Mac–iPhone con frase secreta; servidor para Cloudflare Pages + D1 protegido con Access. 21 pruebas con `node --test`.
-- **Pendiente:** que Jhoufran haga los pasos de Cloudflare de `publicar.md`, y probar en el iPhone real.
+- **Pendiente:** en Cloudflare faltan la conexión `DB` a D1, Access, las variables `EQUIPO`, `AUD` y `CORREO` y volver a publicar (pasos 4 a 7 de `publicar.md`); probar en el iPhone real.
 - **Siguiente paso:** publicar y probar en la Mac y el iPhone; luego visto bueno de la Etapa 3.
 
 ## Reglas de esta bitácora
@@ -20,6 +20,13 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-15 06:48 (Perú) — Proyecto de Cloudflare Pages creado
+
+- **Pedido:** Jhoufran no encontraba dónde conectar el repositorio en Pages y pidió que Claude manejara su navegador.
+- **Hecho:** desde su Chrome, en Trabajadores y páginas → Crear → Pages → Importar repositorio de Git: se eligió `arbol-de-metas`, rama `main`, comando `sh armar-sitio.sh`, salida `sitio`. Primera publicación correcta en `arbol-de-metas.pages.dev`.
+- **Nota:** sin Access todavía la página se puede abrir, pero solo trae el código, nada de datos; el servidor rechaza todo mientras falten `EQUIPO`, `AUD` y `CORREO`.
+- **Pendiente:** conexión `DB`, Access, variables y volver a publicar.
 
 ### 2026-12-15 01:44 (Perú) — Repositorio privado en GitHub
 
