@@ -5,10 +5,10 @@
 
 ## Estado actual
 
-- **Versión:** 4.1 (Etapa 2 aprobada).
-- **Qué funciona:** todo lo de la versión 4, con el código separado en `css/` y `js/`, y 12 pruebas de cálculos con `node --test`. Jhoufran confirmó que carga bien con su servidor local.
-- **Pendiente:** Etapa 3 (iPhone). Se presentaron las opciones de publicación y sincronización; falta que Jhoufran elija.
-- **Siguiente paso:** construir la opción que elija Jhoufran.
+- **Versión:** 5 (Etapa 3 construida, falta publicarla).
+- **Qué funciona:** app instalable que abre sin internet; sincronización cifrada Mac–iPhone con frase secreta; servidor para Cloudflare Pages + D1 protegido con Access. 21 pruebas con `node --test`.
+- **Pendiente:** crear el repositorio privado en GitHub (con aprobación de Jhoufran), que Jhoufran haga los pasos de Cloudflare de `publicar.md`, y probar en el iPhone real.
+- **Siguiente paso:** publicar y probar en la Mac y el iPhone; luego visto bueno de la Etapa 3.
 
 ## Reglas de esta bitácora
 
@@ -20,6 +20,22 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-15 01:18 (Perú) — Etapa 3: app instalable y sincronización cifrada
+
+- **Pedido:** Jhoufran eligió Cloudflare con sincronización, publicar desde un repositorio privado de GitHub, y aprobó agregar la lista de cambios en el navegador.
+- **Hecho:**
+  - Ejemplos del código y las pruebas que coincidían con datos reales se cambiaron por otros.
+  - App instalable: `manifest.webmanifest`, íconos propios (`iconos/`), `sw.js` (abre sin internet; en localhost pide primero a la red).
+  - IndexedDB versión 2: se agregan `cambios` y `ajustes`; metas, registros y fotos no cambian de forma. Probado: una base versión 1 con datos inventados abre igual.
+  - `js/sincronia.js`: frase → llaves (PBKDF2 600,000 vueltas), cifrado AES-GCM, nombres en el servidor con HMAC; gana el cambio más reciente; las fotos viajan cifradas.
+  - Botón «Sincronizar» con diálogo: activar (la primera vez pide repetir la frase), sincronizar ahora, entrar de nuevo, dejar de sincronizar. Se sincroniza al abrir, tras cada cambio (2.5 s), al volver el internet y al volver a la app.
+  - `functions/api/[[ruta]].js`: servidor para Cloudflare Pages + D1; revisa firma, equipo, aplicación, fecha y correo del pase de Access; si falta configuración no deja pasar.
+  - `armar-sitio.sh` (publica solo la página y pone la versión del caché) y `publicar.md` (pasos para Jhoufran).
+- **Archivos:** `index.html`, `js/datos.js`, `js/interfaz.js`, `js/sincronia.js`, `sw.js`, `manifest.webmanifest`, `iconos/`, `functions/api/[[ruta]].js`, `armar-sitio.sh`, `publicar.md`, `pruebas/sincronia.test.js`, `pruebas/sitio.test.js`, `CLAUDE.md`, `.gitignore`.
+- **Probado:** 21 pruebas (cifrado, servidor con base SQLite que imita a D1 y pases de Access falsos, dos aparatos inventados). En el navegador del panel, con un servidor falso dentro de la página: activar, frase equivocada, dos orígenes como dos aparatos, un aporte que viaja de uno a otro, abrir sin servidor (modo sin internet), 390 px y computadora.
+- **No probado:** Cloudflare real (Pages, D1, Access), Safari, iPhone, instalar en la pantalla de inicio, y que el ícono y la sesión de Access funcionen dentro de la app instalada.
+- **Pendiente:** repositorio privado en GitHub (pedir aprobación), pasos de Cloudflare y prueba en el iPhone.
 
 ### 2026-12-15 00:59 (Perú) — Etapa 2 aprobada y opciones para la Etapa 3
 

@@ -16,10 +16,14 @@ Página personal (HTML, CSS y JS puros) que muestra metas, ahorros y deudas como
 
 - `index.html`: solo el HTML. Carga `css/estilos.css` y los scripts en este orden (son scripts clásicos que comparten nombres globales; el orden importa):
   1. `js/calculos.js`: formatos y cálculos puros (reciben los datos por parámetro). Lo prueba `pruebas/calculos.test.js`.
-  2. `js/dibujos.js`: ilustraciones SVG (ARTE, hojas, sapos, figura meditando).
-  3. `js/datos.js`: estado en memoria, IndexedDB, `guardar()`/`borrar()`, validar e importar copias.
-  4. `js/escena.js`: `dibujar()` en capas y animaciones de aporte y pago.
-  5. `js/interfaz.js`: botones, diálogos, vista ampliada y el arranque (va al final a propósito).
+  2. `js/sincronia.js`: cifrado (frase → llaves con PBKDF2, AES-GCM) y el ciclo de sincronización, sin página ni IndexedDB. Lo prueba `pruebas/sincronia.test.js`.
+  3. `js/dibujos.js`: ilustraciones SVG (ARTE, hojas, sapos, figura meditando).
+  4. `js/datos.js`: estado en memoria, IndexedDB (versión 2: `metas`, `registros`, `fotos`, más `cambios` y `ajustes`), `guardar()`/`borrar()` (también anotan cada cambio para sincronizar), validar e importar copias.
+  5. `js/escena.js`: `dibujar()` en capas y animaciones de aporte y pago.
+  6. `js/interfaz.js`: botones, diálogos, vista ampliada, sincronizar y el arranque (va al final a propósito).
+
+- App instalable: `manifest.webmanifest`, `iconos/` (dibujo en `iconos/icono.svg`) y `sw.js` (modo sin internet). La lista `ARCHIVOS` de `sw.js` debe incluir todo archivo nuevo de la página (lo revisa `pruebas/sitio.test.js`). La versión del caché la pone sola `armar-sitio.sh` al publicar.
+- Publicación: Cloudflare Pages desde GitHub privado. `armar-sitio.sh` copia solo la página a `sitio/`. `functions/api/[[ruta]].js` es el servidor de sincronización (D1 `DB`, revisa el pase de Access con `EQUIPO`, `AUD` y `CORREO`). Pasos en `publicar.md`.
 
 ## Etapas (una a la vez; al terminar, mostrar cómo probar y esperar visto bueno)
 
