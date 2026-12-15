@@ -14,3 +14,5 @@ fotos/
 
 # Copia de prueba con todo incrustado (se genera, no se guarda)
 .prueba/
+sitio/
+node_modules/
