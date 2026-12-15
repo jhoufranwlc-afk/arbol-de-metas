@@ -1,0 +1,99 @@
+/* Interfaz: botones, diálogos, vista ampliada y arranque de la página. */
+
+let abierta=null,ancho=0,editando=null,regando=null,deshacer=null,toT=0,origen=null;
+$('mArte').innerHTML=$('dArte').innerHTML=Object.entries(ARTE).map(([k,a])=>`<option value="${k}">${a.n}</option>`).join('');
+const avisar=t=>{$('aviso').textContent=t;$('aviso').hidden=!t};
+
+/* ---------- avisos ---------- */
+function toast(t,fn){$('toTxt').textContent=t;deshacer=fn;$('toUndo').hidden=!fn;$('toast').hidden=false;clearTimeout(toT);toT=setTimeout(()=>$('toast').hidden=true,7000)}
+$('toUndo').onclick=async()=>{const f=deshacer;$('toast').hidden=true;try{await f?.()}catch{toast('No se pudo deshacer. Inténtalo otra vez.')}};
+const falla='No se pudo guardar en este navegador. Inténtalo otra vez.';
+
+/* ---------- regar ---------- */
+$('rChips').innerHTML=[10,20,50,100,200].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('');
+$('rChips').onclick=e=>{const v=e.target.dataset.v;if(v)$('rMonto').value=v};
+function regar(m){regando=m.id;const deu=m.clase==='deuda';$('rTit').textContent=(deu?'Pagar: ':'Regar: ')+m.nombre;$('rChips').hidden=deu;$('rSoles').hidden=m.tipo!=='soles';$('rMonto').value=deu&&m.cuota?m.cuota:'';$('rNota').value='';$('rFecha').value=$('rFecha').max=iso(new Date());$('rErr').hidden=true;$('rOk').textContent=deu?'Registrar pago':m.tipo==='soles'?'Regar':'Día cumplido';$('dRegar').showModal();if(m.tipo==='soles')$('rMonto').focus()}
+const error=(id,t)=>{$(id).textContent=t;$(id).hidden=false};
+$('fRegar').onsubmit=async e=>{e.preventDefault();const m=docs.find(x=>x.id===regando);if(!m)return;const f=$('rFecha').value,v=m.tipo==='soles'?monto($('rMonto').value):1;
+ if(!(v>0))return error('rErr','Escribe un monto mayor que cero, por ejemplo 50.');if(!f||f>iso(new Date()))return error('rErr','Elige una fecha de hoy o anterior.');
+ const id=m.tipo==='soles'?nid():m.id+'_'+f;if(m.tipo!=='soles'&&regs.some(r=>r.id===id))return error('rErr','Ese día ya está marcado. Elige otra fecha.');
+ $('rOk').disabled=true;const antes=pct(m);
+ try{await guardar('registros',id,{meta:m.id,valor:v,fecha:f,nota:$('rNota').value.trim(),ts:Date.now()});$('dRegar').close();if(m.clase==='deuda'){const ya=abierta;cerrar();if(!quieto)setTimeout(()=>golpe(m.id),ya?520:60)}else animar(m.id,antes);
+  toast(m.clase==='deuda'?`Mordisco al sapo: ${num(v)} soles a ${m.nombre}`:m.tipo==='soles'?`${num(v)} soles para ${m.nombre}`:`Día cumplido: ${m.nombre}`,()=>borrar('registros',id))}catch{error('rErr',falla)}finally{$('rOk').disabled=false}};
+
+/* ---------- detalle ---------- */
+function abrir(m,el){if(!m)return;abierta=m.id;origen=el?.id;const c=el?.querySelector('.foco')?.getBoundingClientRect(),z=$('zoom');
+ z.style.setProperty('--x',(c?c.x+c.width/2:innerWidth/2)+'px');z.style.setProperty('--y',(c?c.y+c.height/2:innerHeight/2)+'px');z.style.setProperty('--r',(c?c.width/2:40)+'px');
+ $('tiros').pauseAnimations();$('luz').pauseAnimations();z.hidden=false;z.scrollTop=0;z.className='abre';document.body.style.overflow='hidden';document.querySelectorAll('header,main').forEach(x=>x.inert=true);$('zFotos').dataset.k='';detalle();$('zFotos').scrollLeft=0;z.focus({preventScroll:true})}
+function cerrar(){const z=$('zoom');if(!abierta)return;abierta=null;const fin=()=>{if(abierta)return;$('tiros').unpauseAnimations();$('luz').unpauseAnimations();z.hidden=true;z.className='';document.body.style.overflow='';document.querySelectorAll('header,main').forEach(x=>x.inert=false);$(origen)?.focus({preventScroll:true})};if(quieto)return fin();z.className='';void z.offsetWidth;z.className='cierra';setTimeout(fin,430)}
+function detalle(){const m=docs.find(x=>x.id===abierta);if(!m)return cerrar();const a=arte(m),deu=m.clase==='deuda',s=suma(m.id),p=deu?pctD(m):pct(m),z=$('zoom'),fotos=Array.isArray(m.fotos)?m.fotos:[];
+ z.style.setProperty('--fondo',a.f);z.style.setProperty('--tinte',a.c);$('zNom').textContent=m.nombre;$('zNum').textContent=!deu?meta$(m):tot(m)?(m.previas==null?`${num(m.cuota)} soles al mes, ${num(m.cuotas)} cuotas`:`${num(pagado(m))} de ${num(tot(m))} soles pagados`):m.prestado?`Préstamo de ${num(m.prestado)} soles`:'Faltan datos';$('zPTit').textContent=deu?'Nota':'Para qué lo hago';$('zEditar').textContent=deu?'Editar deuda':'Editar meta';$('zBar').style.width=p*100+'%';
+ $('zRitmo').textContent=deu?estado(m):ritmo(m,s);$('zPorque').textContent=m.porque||(deu?'Sin nota.':'Todavía no escribiste el motivo. Agrégalo en «Editar meta».');$('zRegar').textContent=deu?'Registrar pago':m.tipo==='soles'?'Agregar soles':'Marcar un día';
+ const vistas=deu&&p<1?[`<path fill="#f2d985" d="M0 0h200v200H0z"/><path fill="#5fa079" d="M0 96q30-30 60-8t70-10 70 8v60H0z"/><path fill="#4c9c50" d="M0 118q100-16 200 0v82H0z"/><ellipse cx="92" cy="164" rx="74" ry="9" fill="#143825" opacity=".5"/><g transform="translate(92 162) scale(${(1.12-p*.45).toFixed(2)})">${sapo(m,deudas.indexOf(m),1)}</g><circle cx="184" cy="98" r="8" fill="#8fdc3c" stroke="#2c5a12" stroke-width="2.5"/>`,...a.v]:a.v,k=m.arte+(deu?p.toFixed(2):'')+fotos.join();if($('zFotos').dataset.k!==k){$('zFotos').dataset.k=k;$('zFotos').innerHTML=fotos.map((f,i)=>{const u=srcFoto(f);return`<figure${u?'':' class="sinfoto"'}>${u?`<img src="${u}" alt="Foto ${i+1} de ${esc(m.nombre)}">`:'<p>Esta foto no está guardada en este navegador.</p>'}<button data-q="${esc(f)}">Quitar foto</button></figure>`}).join('')+vistas.map((v,i)=>`<figure><svg viewBox="0 14 200 172" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${a.n}, vista ${i+1}">${v}</svg></figure>`).join('');lugar()}
+ const dias=m.tipo!=='soles';$('zCalBox').hidden=!dias;$('zHistBox').hidden=dias;
+ if(dias){const h=new Date();h.setHours(12,0,0,0);const ini=new Date(h);ini.setDate(h.getDate()-28-(h.getDay()+6)%7);const hechos=new Set(de(m.id).map(r=>r.fecha)),f=document.activeElement?.dataset?.d;let t=['L','M','X','J','V','S','D'].map(d=>`<span>${d}</span>`).join('');
+  for(let i=0;i<35;i++){const d=new Date(ini);d.setDate(ini.getDate()+i);const q=iso(d);t+=`<button data-d="${q}" aria-pressed="${hechos.has(q)}" aria-label="${leg(q)}" ${d>h?'disabled':''}>${d.getDate()}</button>`}$('zCal').innerHTML=t;if(f)$('zCal').querySelector(`[data-d="${f}"]`)?.focus()}
+ else $('zHist').innerHTML=de(m.id).map(r=>`<li><b>${num(r.valor)} soles</b><span>${esc(leg(r.fecha))}${r.nota?' · '+esc(r.nota):''}</span><button class="txt" data-x="${esc(r.id)}">Quitar</button></li>`).join('')||`<li><span>${deu?'Aún no registras pagos aquí. Cada uno encoge al sapo.':'Aún no hay aportes. El primero enciende la primera escama del fruto.'}</span></li>`}
+function lugar(){const f=$('zFotos'),n=f.children.length,i=Math.round(f.scrollLeft/(f.clientWidth||1));$('zPos').textContent=`${i+1} de ${n}`;$('zAnt').hidden=$('zSig').hidden=n<2;return[i,n]}
+const mover=d=>{const[i,n]=lugar(),f=$('zFotos');f.scrollTo({left:(i+d+n)%n*f.clientWidth,behavior:quieto?'auto':'smooth'})};
+$('zFotos').onscroll=lugar;$('zAnt').onclick=()=>mover(-1);$('zSig').onclick=()=>mover(1);
+$('zFotos').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();mover(e.key==='ArrowRight'?1:-1)}};
+const actual=()=>docs.find(x=>x.id===abierta);
+$('zVolver').onclick=cerrar;$('zRegar').onclick=()=>regar(actual());$('zEditar').onclick=()=>actual().clase==='deuda'?editarD(actual()):editar(actual());
+$('zHist').onclick=async e=>{const r=regs.find(x=>x.id===e.target.dataset.x);if(!r)return;const c=limpia(r);try{await borrar('registros',r.id);toast('Registro quitado',()=>guardar('registros',r.id,c))}catch{toast(falla)}};
+$('zCal').onclick=async e=>{const d=e.target.dataset.d,m=actual();if(!d||e.target.disabled)return;const id=m.id+'_'+d,y=regs.some(r=>r.id===id);e.target.disabled=true;try{y?await borrar('registros',id):await guardar('registros',id,{meta:m.id,valor:1,fecha:d,nota:'',ts:Date.now()})}catch{toast(falla)}finally{e.target.disabled=false}};
+$('zSubir').onclick=()=>$('zFile').click();
+/* Reduce la foto a 1600 px por lado como máximo antes de guardarla. */
+async function reducir(f){if(!/^image\//.test(f.type))throw new Error('Elige una imagen JPG, PNG o WebP.');
+ const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height));if(k===1&&f.size<6e5){b.close?.();return f}
+ const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close?.();
+ return new Promise((ok,mal)=>c.toBlob(q=>q?ok(q):mal(new Error('No se pudo leer la foto.')),'image/jpeg',.85))}
+$('zFile').onchange=async()=>{const f=$('zFile').files[0],m=actual();$('zFile').value='';if(!f||!m)return;toast('Guardando foto…');
+ try{const blob=await reducir(f),id=nid();await guardar('fotos',id,{blob,tipo:blob.type});const v=docs.find(x=>x.id===m.id);await guardar('metas',m.id,{...limpia(v),fotos:[id,...(v.fotos||[])]});$('zFotos').scrollLeft=0;toast('Foto agregada')}catch(e){toast(e?.message||'No se pudo guardar la foto.')}};
+$('zFotos').onclick=async e=>{const q=e.target.dataset.q,m=actual();if(!q)return;const c=limpia(m);try{await guardar('metas',m.id,{...c,fotos:m.fotos.filter(x=>x!==q)});toast('Foto quitada',()=>guardar('metas',m.id,c))}catch{toast(falla)}};
+
+/* ---------- crear y editar ---------- */
+let seguro=false;
+function editar(m){editando=m?.id||null;seguro=false;$('mTit').textContent=m?'Editar meta':'Nueva meta';$('mNom').value=m?.nombre||'';$('mTipo').value=m?.tipo||'soles';$('mTipo').disabled=!!(m&&de(m.id).length);$('mMeta').value=m?.total||'';$('mPorque').value=m?.porque||'';$('mArte').value=m?.arte||'ahorro';$('mFin').value=m?.fin||'';$('mErr').hidden=true;$('mBorrar').hidden=!m;$('mBorrar').textContent='Eliminar esta meta';$('dMeta').showModal()}
+$('nueva').onclick=()=>editar();
+$('fMeta').onsubmit=async e=>{e.preventDefault();const n=$('mNom').value.trim(),q=$('mMeta').value.trim(),t=q?monto(q):null;if(!n)return error('mErr','Ponle un nombre a la meta.');if(q&&!(t>0))return error('mErr','Escribe cuánto quieres lograr, por ejemplo 5000.');if(!q&&$('mTipo').value!=='soles')return error('mErr','Escribe cuántos días quieres cumplir.');
+ const v=docs.find(x=>x.id===editando),id=editando||nid();try{await guardar('metas',id,{...(v?limpia(v):{orden:Math.max(0,...docs.map(m=>m.orden||0))+1,fotos:[]}),nombre:n,tipo:$('mTipo').value,total:t,porque:$('mPorque').value.trim(),arte:$('mArte').value,fin:$('mFin').value||null});$('dMeta').close();toast(v?'Meta guardada':'Nueva semilla plantada: '+n)}catch{error('mErr',falla)}};
+$('mBorrar').onclick=async()=>{if(!seguro){seguro=true;$('mBorrar').textContent='¿Seguro? Toca otra vez para eliminar la meta';return}const v=docs.find(x=>x.id===editando),c=limpia(v);try{await borrar('metas',v.id);$('dMeta').close();cerrar();toast('Meta eliminada',()=>guardar('metas',v.id,c))}catch{error('mErr',falla)}};
+$('mAnios').innerHTML=[1,2,3,4,5].map(a=>`<button type="button" data-a="${a}">${a} ${a===1?'año':'años'}</button>`).join('');
+$('mAnios').onclick=e=>{const a=+e.target.dataset.a;if(a)$('mFin').value=iso(enAnios(a))};
+function editarD(d){editando=d?.id||null;seguro=false;$('dTit').textContent=d?'Editar deuda':'Nueva deuda';for(const[k,c]of[['dNom','nombre'],['dCuota','cuota'],['dN','cuotas'],['dPrev','previas'],['dPrest','prestado'],['dNota','porque']])$(k).value=d?.[c]??'';$('dArte').value=d?.arte||'prestamo';$('dErr').hidden=true;$('dBorrar').hidden=!d;$('dBorrar').textContent='Eliminar esta deuda';$('dDeuda').showModal()}
+$('nuevaD').onclick=()=>editarD();
+$('fDeuda').onsubmit=async e=>{e.preventDefault();const n=$('dNom').value.trim(),x={};if(!n)return error('dErr','Ponle un nombre a la deuda.');
+ for(const[k,c,ent,t]of[['dCuota','cuota',0,'la cuota'],['dN','cuotas',1,'el total de cuotas'],['dPrev','previas',1,'las cuotas ya pagadas'],['dPrest','prestado',0,'el monto prestado']]){const q=$(k).value.trim();x[c]=q?monto(q):null;if(q&&(!(x[c]>=0)||ent&&x[c]%1||k!=='dPrev'&&!x[c]))return error('dErr',`Revisa ${t}: escribe solo el número.`)}
+ if(x.previas!=null&&x.cuotas&&x.previas>x.cuotas)return error('dErr','Las cuotas ya pagadas no pueden ser más que el total.');
+ const v=docs.find(q=>q.id===editando),id=editando||nid();try{await guardar('metas',id,{...(v?limpia(v):{orden:Math.max(0,...docs.map(m=>m.orden||0))+1,fotos:[]}),...x,clase:'deuda',tipo:'soles',nombre:n,arte:$('dArte').value,porque:$('dNota').value.trim()});$('dDeuda').close();toast('Deuda guardada')}catch{error('dErr',falla)}};
+$('dBorrar').onclick=async()=>{if(!seguro){seguro=true;$('dBorrar').textContent='¿Seguro? Toca otra vez para eliminar la deuda';return}const v=docs.find(x=>x.id===editando),c=limpia(v);try{await borrar('metas',v.id);$('dDeuda').close();cerrar();toast('Deuda eliminada',()=>guardar('metas',v.id,c))}catch{error('dErr',falla)}};
+document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* ---------- toques ---------- */
+const tocar=e=>{const f=e.target.closest('.fruto'),r=e.target.closest('.raiz');const d=e.target.closest('.rama');if(f)abrir(metas[+f.dataset.i],f);else if(d)abrir(deudas[+d.dataset.i],d);else if(r)regar(metas[+r.dataset.i])};
+$('arbol').addEventListener('click',tocar);
+$('arbol').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tocar(e)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&abierta&&!document.querySelector('dialog[open]'))cerrar()});
+const obs=new ResizeObserver(()=>{const w=document.querySelector('main').clientWidth<720;if(w!==ancho){ancho=w;pintar()}});obs.observe(document.querySelector('main'));
+
+/* ---------- copias ---------- */
+$('exportar').onclick=async()=>{
+ try{const usadas=new Set(docs.flatMap(m=>Array.isArray(m.fotos)?m.fotos:[])),fo={};for(const f of fotos)if(usadas.has(f.id)&&f.blob)fo[f.id]={tipo:f.tipo||f.blob.type,datos:await aB64(f.blob)};
+  const c={version:1,exportado:iso(new Date()),metas:docs.map(m=>({...m})),registros:regs.map(r=>({...r})),fotos:fo};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=`copia-arbol-${c.exportado}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  toast('Copia descargada: '+cuenta(c.metas,c.registros.length,Object.keys(fo).length))}catch{toast('No se pudo crear la copia.')}};
+$('importar').onclick=()=>$('iFile').click();
+$('iFile').onchange=async()=>{const f=$('iFile').files[0];$('iFile').value='';if(!f)return;
+ try{copia=validar(JSON.parse(await f.text()))}catch(e){copia=null;toast(e instanceof SyntaxError?'El archivo no es una copia del árbol: no se pudo leer.':e.message);return}
+ if(!docs.length&&!regs.length)return reemplazar().catch(()=>{});
+ $('iTxt').textContent=`La copia${copia.exportado?' del '+leg(copia.exportado):''} trae ${cuenta(copia.metas,copia.registros.length,copia.fotos.length)}. Va a reemplazar lo que hay ahora en este navegador: ${cuenta(docs,regs.length,fotos.length)}.`;$('iErr').hidden=true;$('dImportar').showModal()};
+$('fImportar').onsubmit=async e=>{e.preventDefault();$('iOk').disabled=true;try{await reemplazar();$('dImportar').close()}catch{error('iErr','No se pudo importar. Tus datos anteriores siguen como estaban.')}finally{$('iOk').disabled=false}};
+
+/* ---------- arranque ---------- */
+/* ---------- datos ---------- */
+(async()=>{
+ try{idb=await abrirIDB();[docs,regs,fotos]=await Promise.all(COLS.map(c=>pedir(c,'readonly',s=>s.getAll())));navigator.storage?.persist?.().catch(()=>{})}
+ catch{idb=null;avisar('Este navegador no deja guardar aquí: lo que registres se perderá al cerrar. Abre la página desde http://localhost en una ventana normal, no privada.')}
+ listo={m:1,r:1};ordenar();pintar();
+})();

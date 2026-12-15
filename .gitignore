@@ -11,3 +11,6 @@ fotos/
 
 # Sistema
 .DS_Store
+
+# Copia de prueba con todo incrustado (se genera, no se guarda)
+.prueba/
