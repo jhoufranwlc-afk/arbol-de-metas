@@ -7,7 +7,7 @@
 
 - **Versión:** 5 (Etapa 3 construida, falta publicarla).
 - **Qué funciona:** app instalable que abre sin internet; sincronización cifrada Mac–iPhone con frase secreta; servidor para Cloudflare Pages + D1 protegido con Access. 21 pruebas con `node --test`.
-- **Pendiente:** crear el repositorio privado en GitHub (con aprobación de Jhoufran), que Jhoufran haga los pasos de Cloudflare de `publicar.md`, y probar en el iPhone real.
+- **Pendiente:** que Jhoufran haga los pasos de Cloudflare de `publicar.md`, y probar en el iPhone real.
 - **Siguiente paso:** publicar y probar en la Mac y el iPhone; luego visto bueno de la Etapa 3.
 
 ## Reglas de esta bitácora
@@ -20,6 +20,12 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-15 01:44 (Perú) — Repositorio privado en GitHub
+
+- **Pedido:** Jhoufran aprobó crear el repositorio privado y subir el código.
+- **Hecho:** repositorio privado `arbol-de-metas` en su cuenta de GitHub, rama `main` subida. Comprobado: es privado y no tiene datos, copias, fotos ni notas privadas (32 archivos).
+- **Pendiente:** pasos de Cloudflare de `publicar.md` y prueba en el iPhone.
 
 ### 2026-12-15 01:18 (Perú) — Etapa 3: app instalable y sincronización cifrada
 
