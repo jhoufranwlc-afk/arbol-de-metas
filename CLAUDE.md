@@ -48,7 +48,7 @@ Página personal (HTML, CSS y JS puros) que muestra metas, ahorros y deudas como
 - La figura de Jhoufran meditando conserva su postura (a él le gusta así).
 - La escena va en capas: `#fondo` (estático), `#luz` (pulsos y esporas animados), `#arbol` (lo que se toca) y `#tiros` (guisantes). Las animaciones van en `#luz` y `#tiros`, que se pausan al abrir un detalle.
 - Dibujos siempre originales (nada de Loki, One Piece, Plantas vs Zombies ni otras marcas).
-- Escribir "soles" completo, nunca "S/". Números como 20,000.
+- Escribir "soles" completo, nunca "S/". Números con coma de miles, como 35,000.
 - Bien en 390 px y en computadora, botones grandes, teclado, "reducir movimiento". Guisantes en capa aparte y pausados al abrir un detalle.
 
 ## Forma de trabajar

@@ -9,7 +9,7 @@ const HOY=new Date(2026,11,15,10,0); // 15 de diciembre de 2026, fija para que l
 const reg=(meta,valor,fecha)=>({id:meta+fecha+valor,meta,valor,fecha,nota:'',ts:1});
 
 test('números con coma de miles y la palabra soles', ()=>{
- assert.equal(c.num(20000),'20,000');
+ assert.equal(c.num(35000),'35,000');
  assert.equal(c.num(1234.5),'1,234.5');
  assert.equal(c.num(null),'0');
  assert.equal(c.textoMeta({tipo:'soles',total:1000},250),'250 de 1,000 soles');
