@@ -5,10 +5,10 @@
 
 ## Estado actual
 
-- **Versión:** 3 (sapos), en proceso de pasar a Claude Code.
-- **Qué funciona:** la página abre en el navegador y dibuja el árbol, pero fuera de Claude no guarda nada (depende de `window.claude`).
-- **Pendiente:** Etapa 1 (guardado local en IndexedDB, exportar e importar copia).
-- **Siguiente paso:** terminar y probar la Etapa 1, luego esperar el visto bueno de Jhoufran.
+- **Versión:** 3.1 (Etapa 1 escrita, falta la prueba de guardado real).
+- **Qué funciona:** guardado en IndexedDB (datos y fotos reducidas), "Exportar copia" e "Importar copia" con validación y confirmación. Probado sin IndexedDB (modo en memoria): importar, validar, cancelar, exportar, reimportar y foto en el detalle.
+- **Pendiente:** probar que los datos sobreviven al cerrar el navegador, sirviendo la página en `http://localhost:8000`. No se pudo hacer todavía.
+- **Siguiente paso:** esa prueba con Jhoufran y su visto bueno para pasar a la Etapa 2.
 
 ## Reglas de esta bitácora
 
@@ -20,6 +20,23 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-14 23:55 (Perú) — Etapa 1: guardado local y copias
+
+- **Pedido:** Etapa 1 del PROMPT: dejar de depender de `window.claude`, guardar en la Mac, exportar e importar copia.
+- **Hecho:**
+  - `guardar()` y `borrar()` escriben en IndexedDB (base `arbol-de-metas`, colecciones `metas`, `registros`, `fotos`) y siguen siendo la única vía de escritura. Si IndexedDB no abre, la página trabaja en memoria y lo avisa.
+  - Fotos: se reducen a 1600 px por lado (JPEG) antes de guardarse; se muestran desde el propio navegador. Una foto que no está guardada muestra un aviso en lugar de una imagen rota.
+  - Botones "Exportar copia" (descarga `copia-arbol-AAAA-MM-DD.json` con fotos en base64, solo las que usa alguna meta) e "Importar copia" (valida todo antes de tocar nada; si ya hay datos, muestra un diálogo con lo que trae y lo que se va a reemplazar).
+  - Se pide al navegador guardado persistente (`navigator.storage.persist`).
+- **Archivos:** `index.html`, `.claude/launch.json` (servidor local en el puerto 8000), `bitácora.md`.
+- **Decisiones:**
+  - La importación borra y vuelve a escribir con `borrar()` y `guardar()` para respetar la regla de una sola vía de escritura. Como no es una sola transacción, si falla a mitad, la página vuelve a escribir lo que había antes.
+  - El formato de la copia es el mismo de `datos-iniciales.json` (`version`, `exportado`, `metas`, `registros`) más `fotos`, opcional. No cambia la estructura de los datos.
+  - Las fotos quitadas quedan guardadas (para que "Deshacer" funcione) pero no salen en las copias.
+- **Probado (panel del navegador, sin IndexedDB porque abre la página como `data:`):** aviso de "no deja guardar"; rechazo de archivo que no es JSON, sin versión, con registro de una meta inexistente y con cuota en texto; importación con 2 metas, 2 deudas, 2 registros y 1 foto; diálogo de reemplazo y cancelar; exportar y reimportar dan metas y registros idénticos; foto visible en el detalle; vista en computadora y en 375 px. Las fuentes de Google no cargaron en el panel (sin internet).
+- **No probado:** que los datos sigan tras cerrar y abrir el navegador; subir una foto real y su reducción; Safari. Se intentó levantar el servidor local y la herramienta lo bloqueó por permisos.
+- **Pendiente:** la prueba de persistencia y el visto bueno.
 
 ### 2026-12-14 23:40 (Perú) — Inicio en Claude Code
 
