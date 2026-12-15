@@ -5,10 +5,10 @@
 
 ## Estado actual
 
-- **Versión:** 4.1 (Etapa 2: código separado en archivos y pruebas de cálculos).
-- **Qué funciona:** todo lo de la versión 4, ahora repartido en `css/estilos.css` y cinco archivos en `js/`. 12 pruebas de cálculos con `node --test`, todas pasan.
-- **Pendiente:** que Jhoufran abra la página con su servidor local y confirme que sigue igual (en el panel solo se probó la copia con todo incrustado). Etapa 3 (iPhone) sin empezar.
-- **Siguiente paso:** visto bueno de la Etapa 2. Luego, en la Etapa 3, explicar primero las opciones de publicación y sincronización.
+- **Versión:** 4.1 (Etapa 2 aprobada).
+- **Qué funciona:** todo lo de la versión 4, con el código separado en `css/` y `js/`, y 12 pruebas de cálculos con `node --test`. Jhoufran confirmó que carga bien con su servidor local.
+- **Pendiente:** Etapa 3 (iPhone). Se presentaron las opciones de publicación y sincronización; falta que Jhoufran elija.
+- **Siguiente paso:** construir la opción que elija Jhoufran.
 
 ## Reglas de esta bitácora
 
@@ -20,6 +20,14 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-15 00:59 (Perú) — Etapa 2 aprobada y opciones para la Etapa 3
+
+- **Pedido:** Jhoufran probó la Etapa 2 con su servidor local («funciona») y se pasa a la Etapa 3.
+- **Hecho:** se buscaron las condiciones actuales y se le presentaron las opciones para publicar la app y compartir datos entre Mac e iPhone, con costo y privacidad. No se construyó nada.
+- **Archivos:** `bitácora.md`.
+- **Datos comprobados en la web:** GitHub Pages gratis solo con el repositorio público; Cloudflare Access gratis hasta 50 usuarios; Supabase gratis pausa los proyectos tras una semana sin uso; en el iPhone, una app web agregada a la pantalla de inicio tiene su propio almacenamiento, separado de Safari, y no se le aplica el borrado por 7 días sin uso de Safari (según WebKit; conviene confirmarlo en un iPhone real).
+- **Pendiente:** la elección de Jhoufran.
 
 ### 2026-12-15 00:57 (Perú) — Etapa 2: orden del código y pruebas
 
