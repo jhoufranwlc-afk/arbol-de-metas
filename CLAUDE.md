@@ -9,6 +9,17 @@ Página personal (HTML, CSS y JS puros) que muestra metas, ahorros y deudas como
 - Servir la carpeta en local: `python3 -m http.server 8000` y abrir `http://localhost:8000` (IndexedDB necesita un origen estable; no usar `file://`).
 - Probar siempre en tamaño computadora y en celular (390 px) antes de decir que algo está listo. Si algo no se probó, decirlo.
 - Datos reales: se cargan con "Importar copia" usando `datos-iniciales.json`. Nunca escribirlos dentro del código. Para pruebas, datos inventados.
+- Pruebas de cálculos: `node --test` (usa el probador que trae Node; nada que instalar).
+- El panel de Claude abre los archivos como texto incrustado y no carga `css/` ni `js/`. Para revisar ahí: `python3 pruebas/todo-en-uno.py` y abrir `.prueba/todo-en-uno.html` (fuera de Git).
+
+## Estructura
+
+- `index.html`: solo el HTML. Carga `css/estilos.css` y los scripts en este orden (son scripts clásicos que comparten nombres globales; el orden importa):
+  1. `js/calculos.js`: formatos y cálculos puros (reciben los datos por parámetro). Lo prueba `pruebas/calculos.test.js`.
+  2. `js/dibujos.js`: ilustraciones SVG (ARTE, hojas, sapos, figura meditando).
+  3. `js/datos.js`: estado en memoria, IndexedDB, `guardar()`/`borrar()`, validar e importar copias.
+  4. `js/escena.js`: `dibujar()` en capas y animaciones de aporte y pago.
+  5. `js/interfaz.js`: botones, diálogos, vista ampliada y el arranque (va al final a propósito).
 
 ## Etapas (una a la vez; al terminar, mostrar cómo probar y esperar visto bueno)
 

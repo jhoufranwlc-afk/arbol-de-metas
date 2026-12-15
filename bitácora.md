@@ -5,10 +5,10 @@
 
 ## Estado actual
 
-- **Versión:** 4 (rediseño oscuro con vetas de luz).
-- **Qué funciona:** guardado en IndexedDB y copias (Etapa 1, probada por Jhoufran en su Mac). Escena nueva de alto contraste con luz que sube de las raíces a los frutos, figura meditando mejorada y sapos en tonos naturales. Fotos de referencia listas en `fotos/`.
-- **Pendiente:** que Jhoufran vea el rediseño y agregue las fotos de referencia con «Agregar foto». Etapa 2 (orden del código) sin empezar.
-- **Siguiente paso:** visto bueno del rediseño y luego la Etapa 2.
+- **Versión:** 4.1 (Etapa 2: código separado en archivos y pruebas de cálculos).
+- **Qué funciona:** todo lo de la versión 4, ahora repartido en `css/estilos.css` y cinco archivos en `js/`. 12 pruebas de cálculos con `node --test`, todas pasan.
+- **Pendiente:** que Jhoufran abra la página con su servidor local y confirme que sigue igual (en el panel solo se probó la copia con todo incrustado). Etapa 3 (iPhone) sin empezar.
+- **Siguiente paso:** visto bueno de la Etapa 2. Luego, en la Etapa 3, explicar primero las opciones de publicación y sincronización.
 
 ## Reglas de esta bitácora
 
@@ -20,6 +20,28 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-15 00:57 (Perú) — Etapa 2: orden del código y pruebas
+
+- **Pedido:** Jhoufran aprobó el rediseño y pidió seguir con la Etapa 2.
+- **Hecho:**
+  - `index.html` queda solo con el HTML. Los tres bloques de estilos pasan a `css/estilos.css`, en el mismo orden.
+  - El código se reparte en `js/calculos.js`, `js/dibujos.js`, `js/datos.js`, `js/escena.js` y `js/interfaz.js`, cargados en ese orden. Los bloques se movieron enteros con un script, sin reescribirlos.
+  - Los cálculos de la sección 4 del PROMPT pasan a funciones que reciben los datos por parámetro (`sumaDe`, `avanceMeta`, `pagadoDeuda`, `totalDeuda`, `cuotasHechas`, `avanceDeuda`, `filaAnio`, `ritmoMeta`, `estadoDeuda`, `monto`…). Los nombres de siempre (`suma`, `pct`, `pagado`, `ritmo`, `estado`…) siguen en `datos.js` y las llaman.
+  - `pruebas/calculos.test.js`: 12 pruebas con datos inventados y fecha fija.
+  - `pruebas/todo-en-uno.py`: arma `.prueba/todo-en-uno.html` para revisar en el panel de Claude, que no carga archivos por ruta.
+- **Archivos:** `index.html`, `css/estilos.css`, `js/*.js`, `pruebas/*`, `.gitignore` (agrega `.prueba/`), `CLAUDE.md`, `bitácora.md`.
+- **Decisiones:**
+  - Scripts clásicos (`<script src>`) y no módulos: los módulos no abren desde `file://` y obligarían a usar siempre servidor. Comparten nombres globales, por eso el orden de carga importa y el arranque va al final.
+  - Pruebas con `node --test`, que viene con Node: no se instaló nada.
+  - No se corrigieron cosas raras que ya existían, para no cambiar el comportamiento (ver pendientes).
+- **Probado:**
+  - Comparación antes y después, el mismo día y con los mismos datos inventados: el SVG de las cuatro capas es idéntico en 1280 px y en 375 px, y los textos de la vista ampliada de las 13 metas y deudas son idénticos.
+  - En la copia todo-en-uno: regar y deshacer, marcar y desmarcar un día, Escape, abrir un fruto con Enter, crear meta, editar deuda, pagar, eliminar y deshacer, exportar, importar y agregar una foto (3000 px → 1600 px).
+  - `node --test`: 12 de 12. Se rompió a propósito la fórmula de lo pagado en una copia y fallaron 3 pruebas, así que sí detectan errores.
+  - Al comparar, la primera medición de los textos salió distinta: era el historial oculto que quedaba de la meta anterior. Se repitió contando solo lo visible y coincidió.
+- **No probado:** `index.html` cargando los archivos reales con el servidor local (el panel no lo permite y levantar el servidor fue bloqueado antes). Safari e iPhone.
+- **Pendiente (ya existía, no se cambió):** una meta por días con fecha muy cercana puede pedir más de 7 días por semana (por ejemplo, 56); y se lee «1 días por semana» en singular.
 
 ### 2026-12-14 23:55 (Perú) — Rediseño "árbol de la vida" y fotos de referencia
 

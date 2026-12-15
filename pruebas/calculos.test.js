@@ -1,0 +1,106 @@
+/* Pruebas de los cálculos del árbol. Datos inventados.
+   Correr con:  node --test pruebas/
+   Usa el probador que ya trae Node; no hace falta instalar nada. */
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const c=require('../js/calculos.js');
+
+const HOY=new Date(2026,11,15,10,0); // 15 de diciembre de 2026, fija para que las pruebas no dependan del día
+const reg=(meta,valor,fecha)=>({id:meta+fecha+valor,meta,valor,fecha,nota:'',ts:1});
+
+test('números con coma de miles y la palabra soles', ()=>{
+ assert.equal(c.num(20000),'20,000');
+ assert.equal(c.num(1234.5),'1,234.5');
+ assert.equal(c.num(null),'0');
+ assert.equal(c.textoMeta({tipo:'soles',total:1000},250),'250 de 1,000 soles');
+ assert.ok(!c.textoMeta({tipo:'soles',total:1000},250).includes('S/'));
+});
+
+test('suma de registros: solo los de esa meta', ()=>{
+ const rs=[reg('a',100,'2026-12-01'),reg('b',999,'2026-12-01'),reg('a',50.5,'2026-12-02'),reg('a','20','2026-12-03')];
+ assert.equal(c.sumaDe(rs,'a'),170.5);
+ assert.equal(c.sumaDe(rs,'z'),0);
+});
+
+test('avance de una meta = suma / total, entre 0 y 1', ()=>{
+ assert.equal(c.avanceMeta({total:1000},250),.25);
+ assert.equal(c.avanceMeta({total:1000},1500),1);
+ assert.equal(c.avanceMeta({total:1000},0),0);
+ assert.ok(c.avanceMeta({total:null},300)<1e-6,'sin total casi no avanza');
+});
+
+test('texto de una meta con total por definir', ()=>{
+ assert.equal(c.textoMeta({tipo:'soles',total:null},0),'Monto por definir');
+ assert.equal(c.textoMeta({tipo:'soles',total:null},80),'80 soles');
+ assert.equal(c.textoMeta({tipo:'dias',total:30},1),'1 de 30 días');
+});
+
+test('deuda: pagado = previas × cuota + registros; total = cuota × cuotas', ()=>{
+ const d={cuota:100,cuotas:20,previas:5};
+ assert.equal(c.pagadoDeuda(d,100),600);
+ assert.equal(c.totalDeuda(d),2000);
+ assert.equal(c.cuotasHechas(d,100),6);
+ assert.equal(c.avanceDeuda(d,100),.3);
+ assert.equal(c.textoDeuda(d,100),'6 de 20 cuotas');
+ assert.equal(c.avanceDeuda(d,99999),1,'no pasa de 100 %');
+});
+
+test('deuda: null es «no lo sé», no cero, y no se modifica', ()=>{
+ const d={cuota:100,cuotas:20,previas:null,prestado:null};
+ assert.equal(c.pagadoDeuda(d,300),300);
+ assert.equal(c.textoDeuda(d,300),'100 soles al mes');
+ assert.equal(d.previas,null);
+ const sin={cuota:null,cuotas:null,previas:null};
+ assert.equal(c.cuotasHechas(sin,0),0);
+ assert.equal(c.avanceDeuda(sin,0),0);
+ assert.equal(c.textoDeuda(sin,0),'Completa los datos');
+});
+
+test('deuda: cuotas con decimales se cuentan bien', ()=>{
+ assert.equal(c.cuotasHechas({cuota:33.33,cuotas:10,previas:0},33.33*3),3);
+ assert.equal(c.cuotasHechas({cuota:10.1,cuotas:10,previas:7},0),7);
+});
+
+test('fila de la línea de tiempo según la fecha límite', ()=>{
+ assert.equal(c.filaAnio(null,HOY),0);
+ assert.equal(c.filaAnio('2027-03-01',HOY),1);
+ assert.equal(c.filaAnio('2027-12-15',HOY),1);
+ assert.equal(c.filaAnio('2028-12-14',HOY),2);
+ assert.equal(c.filaAnio('2031-12-14',HOY),5);
+ assert.equal(c.filaAnio('2020-01-01',HOY),1,'una fecha pasada queda en el primer año');
+ assert.equal(c.iso(c.enAnios(1,HOY)),'2027-12-15');
+});
+
+test('cuánto avanzar: soles por mes y días por semana', ()=>{
+ assert.equal(c.ritmoMeta({tipo:'soles',total:1000,fin:'2027-12-14'},400,[],HOY),'Te faltan 600 soles. Para llegar al 14 dic. 2027, junta unos 51 soles al mes.');
+ assert.equal(c.ritmoMeta({tipo:'dias',total:100,fin:'2027-12-14'},1,[],HOY),'Te faltan 99 días. Para llegar al 14 dic. 2027, cumple unos 2 días por semana.');
+ assert.equal(c.ritmoMeta({tipo:'soles',total:500,fin:'2026-12-30'},100,[],HOY),'Te faltan 400 soles. Quedan 15 días para el 30 dic. 2026.');
+ assert.equal(c.ritmoMeta({tipo:'soles',total:500,fin:'2026-12-01'},100,[],HOY),'Te faltan 400 soles. La fecha límite ya pasó: puedes moverla en «Editar meta».');
+});
+
+test('cuánto avanzar: casos sin fecha, sin monto o cumplida', ()=>{
+ assert.match(c.ritmoMeta({tipo:'soles',total:null},50,[],HOY),/^Todavía no hay monto/);
+ assert.equal(c.ritmoMeta({tipo:'soles',total:300},300,[],HOY),'Fruto maduro: meta cumplida.');
+ const rs=[reg('i',30,'2026-11-20'),reg('i',50,'2026-10-01')];
+ assert.equal(c.ritmoMeta({tipo:'soles',total:300,fin:null},80,rs,HOY),'Te faltan 220 soles. A tu ritmo, llegas en unos 7 meses.');
+ assert.equal(c.ritmoMeta({tipo:'soles',total:300,fin:null},80,rs.slice(0,1),HOY),'Te faltan 220 soles. Con una fecha límite te digo cuánto avanzar cada mes o semana.');
+});
+
+test('estado de una deuda', ()=>{
+ assert.equal(c.estadoDeuda({cuota:100,cuotas:20,previas:5,prestado:1500},100,HOY),'Te quedan 14 cuotas, 1,400 soles. Al día, terminas hacia febrero de 2028. En total pagas 500 soles de intereses.');
+ assert.equal(c.estadoDeuda({cuota:10,cuotas:3,previas:3},0,HOY),'Deuda pagada: te tragaste este sapo y ya no ataca a tu árbol.');
+ assert.equal(c.estadoDeuda({cuota:50,cuotas:72,previas:null},0,HOY),'Falta completar en «Editar»: cuántas ya pagaste.');
+ assert.equal(c.estadoDeuda({cuota:null,cuotas:null,previas:null,prestado:500},0,HOY),'Falta completar en «Editar»: cuánto pagas de cuota, cuántas cuotas son en total, cuántas ya pagaste.');
+});
+
+test('leer montos escritos a mano', ()=>{
+ assert.equal(c.monto('1,500'),1500);
+ assert.equal(c.monto('1.500'),1500);
+ assert.equal(c.monto('1,234.56'),1234.56);
+ assert.equal(c.monto('50.5'),50.5);
+ assert.equal(c.monto('12,5'),12.5);
+ assert.equal(c.monto('20 soles'),20);
+ assert.equal(c.monto('S/ 30'),30);
+ assert.ok(Number.isNaN(c.monto('abc')));
+ assert.ok(Number.isNaN(c.monto('')));
+});
