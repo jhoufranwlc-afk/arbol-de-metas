@@ -1,0 +1,13 @@
+# Datos privados: nunca entran a Git
+datos-iniciales.json
+PROMPT.md
+
+# Copias exportadas desde la página
+copia-arbol-*.json
+copias/
+
+# Fotos personales
+fotos/
+
+# Sistema
+.DS_Store
