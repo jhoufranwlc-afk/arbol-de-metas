@@ -1,0 +1,45 @@
+# Mi árbol de metas
+
+Página personal (HTML, CSS y JS puros) que muestra metas, ahorros y deudas como una lupuna amazónica. Habla en español, directo, paso a paso.
+
+**Al empezar cada sesión, lee `bitácora.md`. Al terminar cada cambio, actualízala** (reglas dentro del mismo archivo).
+
+## Abrir y probar
+
+- Servir la carpeta en local: `python3 -m http.server 8000` y abrir `http://localhost:8000` (IndexedDB necesita un origen estable; no usar `file://`).
+- Probar siempre en tamaño computadora y en celular (390 px) antes de decir que algo está listo. Si algo no se probó, decirlo.
+- Datos reales: se cargan con "Importar copia" usando `datos-iniciales.json`. Nunca escribirlos dentro del código. Para pruebas, datos inventados.
+
+## Etapas (una a la vez; al terminar, mostrar cómo probar y esperar visto bueno)
+
+1. Que funcione y guarde en la Mac: IndexedDB para datos y fotos (fotos reducidas), exportar/importar copia JSON con fotos, validar y confirmar antes de reemplazar. `guardar()` y `borrar()` siguen siendo la única vía de escritura.
+2. Orden del código: separar estilos, dibujos, datos, escena e interfaz sin cambiar aspecto ni comportamiento. Sin frameworks (pedir permiso antes de instalar herramientas). Pruebas sencillas de los cálculos.
+3. iPhone: app web instalable que abra sin internet. Antes de construir, explicar opciones de publicación y sincronización Mac–iPhone (costo y privacidad) y dejar que Jhoufran elija.
+4. Mejoras en el orden que decida Jhoufran: corona de "sapo principal" (mayor interés, solo con datos completos), gastos mensuales, pasar cuota de deuda terminada a la siguiente meta, racha y celebración.
+
+## Cálculos que no deben cambiar
+
+- Avance de meta = suma de registros / `total`. Pagado de deuda = `previas × cuota` + suma de registros; total = `cuota × cuotas`.
+- `null` = "todavía no lo sé"; nunca convertirlo en cero.
+- Metas por días: id del registro `idMeta_fecha` (un día no se cuenta dos veces).
+
+## Privacidad
+
+- Montos y datos personales nunca en código, commits, bitácora ni ejemplos.
+- `.gitignore` cubre `datos-iniciales.json`, copias exportadas (`copia-arbol-*.json`, `copias/`), `fotos/`, `PROMPT.md` y `.DS_Store`.
+- Nada de GitHub, push ni publicación sin aprobación de Jhoufran en ese momento. GitHub Pages suele ser público: revisar fugas antes.
+- Sin analíticas ni envío de datos a otros servicios.
+
+## Diseño
+
+- Ilustración plana, verdes de selva, cielo de amanecer, tierra rojiza; títulos en Lilita One, texto en Nunito Sans.
+- Dibujos siempre originales (nada de Loki, One Piece, Plantas vs Zombies ni otras marcas).
+- Escribir "soles" completo, nunca "S/". Números como 20,000.
+- Bien en 390 px y en computadora, botones grandes, teclado, "reducir movimiento". Guisantes en capa aparte y pausados al abrir un detalle.
+
+## Forma de trabajar
+
+- Hacer solo lo pedido; proponer mejoras en una línea y seguir.
+- Preguntar antes de borrar archivos o cambiar la estructura de datos; los datos ya guardados deben seguir abriendo.
+- Commits pequeños con mensajes claros en español.
+- Si falta un dato de Jhoufran, preguntar. No inventar.
