@@ -90,10 +90,55 @@ $('iFile').onchange=async()=>{const f=$('iFile').files[0];$('iFile').value='';if
  $('iTxt').textContent=`La copia${copia.exportado?' del '+leg(copia.exportado):''} trae ${cuenta(copia.metas,copia.registros.length,copia.fotos.length)}. Va a reemplazar lo que hay ahora en este navegador: ${cuenta(docs,regs.length,fotos.length)}.`;$('iErr').hidden=true;$('dImportar').showModal()};
 $('fImportar').onsubmit=async e=>{e.preventDefault();$('iOk').disabled=true;try{await reemplazar();$('dImportar').close()}catch{error('iErr','No se pudo importar. Tus datos anteriores siguen como estaban.')}finally{$('iOk').disabled=false}};
 
+/* ---------- sincronizar ---------- */
+let sync=null,sincronizando=false,otraVez=false,syncT=0,syncError=null,seguroS=false;
+const fallaSync=(t,x)=>Object.assign(new Error(t),x);
+/* Habla con el servidor de Cloudflare. Sin seguir redirecciones: si la sesión venció, Access respondería con su pantalla de inicio. */
+async function api(metodo,ruta,cuerpo){let r;
+ try{r=await fetch('api/'+ruta,{method:metodo,headers:cuerpo?{'content-type':'application/json'}:{},body:cuerpo?JSON.stringify(cuerpo):undefined,credentials:'same-origin',redirect:'manual',cache:'no-store'})}
+ catch{throw fallaSync('Sin conexión. Se sincroniza solo cuando vuelva el internet.',{red:1})}
+ if(r.type==='opaqueredirect'||r.status===401||r.status===403)throw fallaSync('Tu sesión de Cloudflare venció. Toca «Entrar de nuevo con tu correo».',{sesion:1});
+ if(r.status===404||r.status===405||r.status===501)throw fallaSync('La sincronización solo funciona en la página publicada en Cloudflare, no en la Mac con el servidor local.',{local:1});
+ if(!r.ok)throw fallaSync((await r.json().catch(()=>null))?.error||'El servidor no respondió bien. Inténtalo más tarde.');
+ return r.json()}
+const hora=t=>{const d=new Date(t),h=d.toLocaleTimeString('es-PE',{hour:'numeric',minute:'2-digit'});return iso(d)===iso(new Date())?'hoy a las '+h:leg(iso(d))+', '+h};
+function estadoSync(t){$('sync').textContent=t||(!sync?'Sincronizar':syncError?.red?'Sin conexión':syncError?.sesion?'Entrar de nuevo':syncError?'Revisar sincronización':'Sincronizado')}
+async function sincronizar(){if(!sync)return;if(sincronizando){otraVez=true;return}sincronizando=true;clearTimeout(syncT);estadoSync('Sincronizando…');
+ try{const r=await cicloSync(sync.llaves,adaptador(sync,()=>{if(abierta){$('zFotos').dataset.k='';detalle()}}),api);syncError=null;sync.ultima=Date.now();await ajustes.put(sync);
+  if(r.omitidos.length)toast(`${num(r.omitidos.length)} ${r.omitidos.length===1?'foto es':'fotos son'} demasiado grandes para sincronizar.`);
+  if(r.ilegibles)toast('Algunos cambios de la nube no se pudieron leer con tu frase.')}
+ catch(e){syncError=e}
+ finally{sincronizando=false;estadoSync();if($('dSync').open)panelSync();if(otraVez){otraVez=false;sincronizar()}}}
+alCambiar=()=>{if(!sync)return;clearTimeout(syncT);syncT=setTimeout(sincronizar,2500)};
+addEventListener('online',()=>sincronizar());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});
+function panelSync(){const on=!!sync;$('sOff').hidden=on;$('sInfo').hidden=!on;$('sApagar').hidden=!on;$('sOk').textContent=on?'Sincronizar ahora':'Activar';$('sErr').hidden=!syncError;
+ $('sInfo').textContent=on?(sync.ultima?'Última sincronización: '+hora(sync.ultima).replace(/\.$/,'')+'.':'Todavía no se sincroniza.')+' Se sincroniza sola al abrir la página y después de cada cambio.':'';
+ if(syncError)$('sErr').textContent=syncError.message;$('sEntrar').hidden=!syncError?.sesion}
+$('sync').onclick=()=>{seguroS=false;$('sApagar').textContent='Dejar de sincronizar en este aparato';$('sRepBox').hidden=true;$('sFrase').value=$('sRep').value='';
+ if(!globalThis.crypto?.subtle){syncError=fallaSync('Este navegador no permite cifrar aquí. Abre la página publicada (https) o desde http://localhost.')}
+ panelSync();$('dSync').showModal();if(!sync)$('sFrase').focus()};
+$('sEntrar').onclick=()=>{location.href='api/entrar'};
+$('sApagar').onclick=async()=>{if(!seguroS){seguroS=true;$('sApagar').textContent='¿Seguro? Toca otra vez. Tus datos se quedan en este aparato.';return}
+ await ajustes.quitar('sync').catch(()=>{});sync=null;syncError=null;estadoSync();$('dSync').close();toast('Sincronización apagada en este aparato')};
+$('fSync').onsubmit=async e=>{e.preventDefault();if(sync){sincronizar();return}
+ const f=$('sFrase').value,rep=!$('sRepBox').hidden;syncError=null;$('sErr').hidden=true;
+ if(!globalThis.crypto?.subtle)return error('sErr','Este navegador no permite cifrar aquí. Abre la página publicada (https) o desde http://localhost.');
+ if(f.trim().length<12)return error('sErr','Usa una frase de 12 letras o más. Mejor cuatro palabras que no vayan juntas.');
+ if(rep&&$('sRep').value!==f)return error('sErr','Las dos frases no son iguales.');
+ $('sOk').disabled=true;$('sOk').textContent='Preparando…';
+ try{if(!rep){const st=await api('GET','estado');if(!st.sal){$('sRepBox').hidden=false;$('sRep').focus();return error('sErr','Es la primera vez: repite la frase para confirmarla.')}}
+  const{llaves}=await prepararLlaves(f,api);await marcarExistentes();sync={id:'sync',llaves,desde:0};await ajustes.put(sync);
+  $('sFrase').value=$('sRep').value='';$('dSync').close();toast('Sincronización activada');sincronizar()}
+ catch(x){error('sErr',x.message||'No se pudo activar. Inténtalo otra vez.');$('sEntrar').hidden=!x.sesion}
+ finally{$('sOk').disabled=false;if(!sync)$('sOk').textContent='Activar'}};
+
 /* ---------- arranque ---------- */
 /* ---------- datos ---------- */
 (async()=>{
- try{idb=await abrirIDB();[docs,regs,fotos]=await Promise.all(COLS.map(c=>pedir(c,'readonly',s=>s.getAll())));navigator.storage?.persist?.().catch(()=>{})}
+ try{idb=await abrirIDB();let cs;[docs,regs,fotos,cs]=await Promise.all([...COLS,'cambios'].map(c=>pedir(c,'readonly',s=>s.getAll())));cambios=new Map(cs.map(c=>[c.k,c]));ultimo=Math.max(0,...cs.map(c=>c.cambio));navigator.storage?.persist?.().catch(()=>{})}
  catch{idb=null;avisar('Este navegador no deja guardar aquí: lo que registres se perderá al cerrar. Abre la página desde http://localhost en una ventana normal, no privada.')}
  listo={m:1,r:1};ordenar();pintar();
+ if(idb){sync=await ajustes.get('sync').catch(()=>null);if(!sync?.llaves)sync=null;estadoSync();sincronizar()}
+ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){const habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(reg=>{reg.onupdatefound=()=>{const n=reg.installing;if(n)n.onstatechange=()=>{if(n.state==='activated'&&habia)toast('Hay una versión nueva de la página. Ciérrala y ábrela otra vez para usarla.')}}}).catch(()=>{})}
 })();

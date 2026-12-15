@@ -12,12 +12,18 @@ const estado=d=>estadoDeuda(d,suma(d.id)),ritmo=(m,s)=>ritmoMeta(m,s,de(m.id));
 /* ---------- guardar ---------- */
 /* Todo se guarda en IndexedDB, dentro de este navegador. Si no se puede abrir, se trabaja solo en memoria. */
 const COLS=['metas','registros','fotos'],local={metas:()=>docs,registros:()=>regs,fotos:()=>fotos},urls={};
-const abrirIDB=()=>new Promise((ok,mal)=>{const q=indexedDB.open('arbol-de-metas',1);q.onupgradeneeded=()=>COLS.forEach(c=>q.result.objectStoreNames.contains(c)||q.result.createObjectStore(c,{keyPath:'id'}));q.onsuccess=()=>ok(q.result);q.onerror=()=>mal(q.error);q.onblocked=()=>mal(new Error('bloqueada'))});
-const pedir=(col,modo,fn)=>new Promise((ok,mal)=>{const t=idb.transaction(col,modo),r=fn(t.objectStore(col));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>mal(t.error)});
-async function guardar(col,id,data){const x={...data,id};if(idb)await pedir(col,'readwrite',s=>s.put(x));
- const a=local[col](),i=a.findIndex(q=>q.id===id);i<0?a.push(x):a[i]=x;if(col!=='fotos'&&!callado){ordenar();pintar()}}
-async function borrar(col,id){if(idb)await pedir(col,'readwrite',s=>s.delete(id));
- const a=local[col](),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}if(col!=='fotos'&&!callado){ordenar();pintar()}}
+/* Versión 2 de la base: agrega «cambios» (cuándo cambió cada dato y qué se borró, para sincronizar) y «ajustes».
+   Metas, registros y fotos no cambian de forma. */
+const abrirIDB=()=>new Promise((ok,mal)=>{const q=indexedDB.open('arbol-de-metas',2);q.onupgradeneeded=()=>{const b=q.result,hay=c=>b.objectStoreNames.contains(c);COLS.forEach(c=>hay(c)||b.createObjectStore(c,{keyPath:'id'}));hay('cambios')||b.createObjectStore('cambios',{keyPath:'k'});hay('ajustes')||b.createObjectStore('ajustes',{keyPath:'id'})};q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();ok(q.result)};q.onerror=()=>mal(q.error);q.onblocked=()=>mal(new Error('bloqueada'))});
+const tx=(cols,modo,fn)=>new Promise((ok,mal)=>{const t=idb.transaction(cols,modo),r=fn(t);t.oncomplete=()=>ok(r?.result);t.onerror=t.onabort=()=>mal(t.error)});
+const pedir=(col,modo,fn)=>tx(col,modo,t=>fn(t.objectStore(col)));
+/* Lista de cambios: una entrada por dato («col/id»). remoto = el cambio vino del otro aparato y no hay que reenviarlo. */
+let cambios=new Map(),ultimo=0,alCambiar=null;
+const marca=(col,id,borrado,remoto)=>{const n=remoto?(ultimo=Math.max(ultimo,remoto.cambio),remoto.cambio):(ultimo=Math.max(Date.now(),ultimo+1));return{k:col+'/'+id,col,id,borrado:borrado?1:0,cambio:n,pendiente:remoto?0:1}};
+async function guardar(col,id,data,remoto){const x={...data,id},c=marca(col,id,0,remoto);if(idb)await tx([col,'cambios'],'readwrite',t=>{t.objectStore(col).put(x);t.objectStore('cambios').put(c)});cambios.set(c.k,c);
+ const a=local[col](),i=a.findIndex(q=>q.id===id);i<0?a.push(x):a[i]=x;if(col!=='fotos'&&!callado){ordenar();pintar()}if(!remoto)alCambiar?.()}
+async function borrar(col,id,remoto){const c=marca(col,id,1,remoto);if(idb)await tx([col,'cambios'],'readwrite',t=>{t.objectStore(col).delete(id);t.objectStore('cambios').put(c)});cambios.set(c.k,c);
+ const a=local[col](),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}if(col!=='fotos'&&!callado){ordenar();pintar()}if(!remoto)alCambiar?.()}
 const srcFoto=id=>{if(urls[id])return urls[id];const f=fotos.find(x=>x.id===id);return f?.blob?urls[id]=URL.createObjectURL(f.blob):''};
 const ordenar=()=>{docs.sort((a,b)=>(a.orden||0)-(b.orden||0));metas=docs.filter(m=>m.clase!=='deuda');deudas=docs.filter(m=>m.clase==='deuda');regs.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||(b.ts||0)-(a.ts||0))};
 const limpia=({id,...x})=>x;
@@ -49,3 +55,20 @@ async function reemplazar(){if(!copia)return;cerrar();const antes={metas:docs.ma
  try{await volcar(c);copia=null;toast('Copia importada: '+cuenta(c.metas,c.registros.length,c.fotos.length))}
  catch(e){try{await volcar(antes)}catch{}toast('No se pudo importar. Tus datos anteriores siguen como estaban.');throw e}
  finally{callado=false;ordenar();pintar()}}
+
+/* ---------- sincronizar: puente entre la base local y sincronia.js ---------- */
+const ajustes={get:id=>idb?pedir('ajustes','readonly',s=>s.get(id)):Promise.resolve(null),put:x=>idb?pedir('ajustes','readwrite',s=>s.put(x)):Promise.resolve(),quitar:id=>idb?pedir('ajustes','readwrite',s=>s.delete(id)):Promise.resolve()};
+/* Al activar se envía todo otra vez, con la fecha de su último cambio (el servidor se queda con lo más reciente).
+   Lo guardado antes de existir la lista de cambios va como «muy antiguo»: nunca pisa lo ya sincronizado desde el otro aparato. */
+async function marcarExistentes(){const nuevos=[...cambios.values()].map(c=>({...c,pendiente:1}));for(const col of COLS)for(const x of local[col]()){const k=col+'/'+x.id;if(!cambios.has(k))nuevos.push({k,col,id:x.id,borrado:0,cambio:1,pendiente:1})}
+ if(idb&&nuevos.length)await tx('cambios','readwrite',t=>{const s=t.objectStore('cambios');nuevos.forEach(c=>s.put(c))});nuevos.forEach(c=>cambios.set(c.k,c))}
+function adaptador(sync,despues){return{desde:sync.desde||0,
+ cambioLocal:(col,id)=>cambios.get(col+'/'+id),
+ async aplicar(lote){callado=true;try{for(const x of lote){if(!COLS.includes(x.col)||typeof x.id!=='string'||!x.id)continue;const r={cambio:x.cambio};
+   if(x.borrado)await borrar(x.col,x.id,r);else if(x.data&&typeof x.data==='object')await guardar(x.col,x.id,limpia(x.data),r)}}
+  finally{callado=false;ordenar();pintar();despues?.()}},
+ async guardarDesde(n){sync.desde=n;await ajustes.put(sync)},
+ pendientes:()=>[...cambios.values()].filter(c=>c.pendiente),
+ leer:async(col,id)=>local[col]().find(x=>x.id===id)??null,
+ async enviados(lista){const listos=lista.map(p=>cambios.get(p.k)).filter((c,i)=>c&&c.cambio===lista[i].cambio);listos.forEach(c=>c.pendiente=0);
+  if(idb&&listos.length)await tx('cambios','readwrite',t=>{const s=t.objectStore('cambios');listos.forEach(c=>s.put(c))})}}}

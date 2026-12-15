@@ -5,8 +5,14 @@
 <meta name="claude:search" content="Árbol de metas ilustrado: una lupuna amazónica al amanecer cuyos frutos son metas personales de ahorro, estudio y ejercicio. Se riega cada raíz con un monto en soles o un día cumplido y el fruto crece y madura. Los frutos se ordenan por años, de abajo hacia arriba, y las deudas son sapos que escupen guisantes al tronco y se encogen con cada cuota pagada. Al tocar un fruto se abre su detalle con avance, motivo, fotos e historial. Goal tracker, savings and debt tracker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/estilos.css">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="theme-color" content="#03110e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi árbol">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head><body>
-<header><h1>Mi árbol de metas</h1><p><b id="tSoles">0 soles</b>juntados</p><p><b id="tDias">0 días</b>cumplidos</p><p><b id="tCuotas">0 soles</b>en cuotas al mes</p><button id="nueva" class="go">Nueva meta</button><button id="nuevaD">Nueva deuda</button><div class="copias"><button id="exportar">Exportar copia</button><button id="importar">Importar copia</button><input id="iFile" type="file" accept="application/json,.json" hidden aria-label="Elegir copia"></div></header>
+<header><h1>Mi árbol de metas</h1><p><b id="tSoles">0 soles</b>juntados</p><p><b id="tDias">0 días</b>cumplidos</p><p><b id="tCuotas">0 soles</b>en cuotas al mes</p><button id="nueva" class="go">Nueva meta</button><button id="nuevaD">Nueva deuda</button><div class="copias"><button id="exportar">Exportar copia</button><button id="importar">Importar copia</button><button id="sync">Sincronizar</button><input id="iFile" type="file" accept="application/json,.json" hidden aria-label="Elegir copia"></div></header>
 <p id="aviso" role="status" hidden></p>
 <main><svg id="fondo" aria-hidden="true"></svg><svg id="luz" aria-hidden="true"></svg><svg id="arbol" role="group" aria-label="Árbol con tus metas como frutos y sus raíces"></svg><svg id="tiros" aria-hidden="true"></svg><div id="vacio"><span id="vtxt">Despertando el árbol…</span></div></main>
 
@@ -42,9 +48,19 @@
 <dialog id="dImportar" aria-labelledby="iTit"><form id="fImportar"><h2 id="iTit">¿Reemplazar tus datos?</h2>
 <p id="iTxt"></p><p>Si quieres conservar lo actual, primero usa «Exportar copia».</p>
 <p class="err" id="iErr" role="alert" hidden></p><div class="fila"><button type="button" data-cerrar>Cancelar</button><button class="go" id="iOk">Reemplazar</button></div></form></dialog>
+<dialog id="dSync" aria-labelledby="sTit"><form id="fSync"><h2 id="sTit">Sincronizar con tu otro aparato</h2>
+<div id="sOff"><p>Tus datos se cifran aquí, con una frase que solo tú sabes, antes de salir hacia Cloudflare. Allá solo se guarda texto ilegible.</p>
+<p>Usa la misma frase en la Mac y en el iPhone. Si la olvidas, lo guardado en la nube no se puede abrir; lo que hay en tus aparatos sigue a salvo.</p>
+<label>Frase secreta<input id="sFrase" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+<label id="sRepBox" hidden>Repite la frase<input id="sRep" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label></div>
+<p id="sInfo" hidden></p>
+<p class="err" id="sErr" role="alert" hidden></p><div class="fila"><button type="button" data-cerrar>Cerrar</button><button class="go" id="sOk">Activar</button></div>
+<button type="button" class="txt" id="sEntrar" hidden>Entrar de nuevo con tu correo</button>
+<button type="button" class="txt" id="sApagar" hidden>Dejar de sincronizar en este aparato</button></form></dialog>
 <div id="toast" role="status" hidden><span id="toTxt"></span><button id="toUndo">Deshacer</button></div>
 
 <script src="js/calculos.js"></script>
+<script src="js/sincronia.js"></script>
 <script src="js/dibujos.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/escena.js"></script>
