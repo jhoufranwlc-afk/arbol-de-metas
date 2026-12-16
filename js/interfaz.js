@@ -12,13 +12,16 @@ const falla='No se pudo guardar en este navegador. Inténtalo otra vez.';
 /* ---------- regar ---------- */
 $('rChips').innerHTML=[10,20,50,100,200].map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('');
 $('rChips').onclick=e=>{const v=e.target.dataset.v;if(v)$('rMonto').value=v};
-function regar(m){regando=m.id;const deu=m.clase==='deuda';$('rTit').textContent=(deu?'Pagar: ':'Regar: ')+m.nombre;$('rChips').hidden=deu;$('rSoles').hidden=m.tipo!=='soles';$('rMonto').value=deu&&m.cuota?m.cuota:'';$('rNota').value='';$('rFecha').value=$('rFecha').max=iso(new Date());$('rErr').hidden=true;$('rOk').textContent=deu?'Registrar pago':m.tipo==='soles'?'Regar':'Día cumplido';$('dRegar').showModal();if(m.tipo==='soles')$('rMonto').focus()}
+function regar(m){regando=m.id;const deu=m.clase==='deuda';$('rTit').textContent=(deu?'Pagar: ':'Regar: ')+m.nombre;$('rChips').hidden=deu;$('rSoles').hidden=m.tipo!=='soles';$('rMonto').value=deu&&m.cuota?m.cuota:(!deu&&liberadoPara(m.id,deudas,suma).monto)||'';$('rNota').value='';$('rFecha').value=$('rFecha').max=iso(new Date());$('rErr').hidden=true;$('rOk').textContent=deu?'Registrar pago':m.tipo==='soles'?'Regar':'Día cumplido';$('dRegar').showModal();if(m.tipo==='soles')$('rMonto').focus()}
 const error=(id,t)=>{$(id).textContent=t;$(id).hidden=false};
 $('fRegar').onsubmit=async e=>{e.preventDefault();const m=docs.find(x=>x.id===regando);if(!m)return;const f=$('rFecha').value,v=m.tipo==='soles'?monto($('rMonto').value):1;
  if(!(v>0))return error('rErr','Escribe un monto mayor que cero, por ejemplo 50.');if(!f||f>iso(new Date()))return error('rErr','Elige una fecha de hoy o anterior.');
- const id=m.tipo==='soles'?nid():m.id+'_'+f;if(m.tipo!=='soles'&&regs.some(r=>r.id===id))return error('rErr','Ese día ya está marcado. Elige otra fecha.');
+ const id=m.tipo==='soles'?nid():m.id+'_'+f,yaPagada=m.clase==='deuda'&&deudaTerminada(m,suma(m.id));if(m.tipo!=='soles'&&regs.some(r=>r.id===id))return error('rErr','Ese día ya está marcado. Elige otra fecha.');
  $('rOk').disabled=true;const antes=pct(m);
  try{await guardar('registros',id,{meta:m.id,valor:v,fecha:f,nota:$('rNota').value.trim(),ts:Date.now()});$('dRegar').close();if(m.clase==='deuda'){const ya=abierta;cerrar();if(!quieto)setTimeout(()=>golpe(m.id),ya?520:60)}else animar(m.id,antes);
+  if(m.clase==='deuda'&&!yaPagada&&deudaTerminada(m,suma(m.id))){const sig=m.destino?null:siguienteMeta(metas,suma),d=docs.find(x=>x.id===m.id);
+   if(sig)await guardar('metas',m.id,{...limpia(d),destino:sig.id});
+   toast(`¡Sapo tragado! Terminaste de pagar ${m.nombre}.${sig&&+m.cuota?` Sus ${num(m.cuota)} soles al mes pasan a ${sig.nombre}.`:''}`,()=>borrar('registros',id));return}
   toast(m.clase==='deuda'?`Mordisco al sapo: ${num(v)} soles a ${m.nombre}`:m.tipo==='soles'?`${num(v)} soles para ${m.nombre}`:`Día cumplido: ${m.nombre}`,()=>borrar('registros',id))}catch{error('rErr',falla)}finally{$('rOk').disabled=false}};
 
 /* ---------- detalle ---------- */
@@ -28,12 +31,22 @@ function abrir(m,el){if(!m)return;abierta=m.id;origen=el?.id;const c=el?.querySe
 function cerrar(){const z=$('zoom');if(!abierta)return;abierta=null;const fin=()=>{if(abierta)return;$('tiros').unpauseAnimations();$('luz').unpauseAnimations();z.hidden=true;z.className='';document.body.style.overflow='';document.querySelectorAll('header,main').forEach(x=>x.inert=false);$(origen)?.focus({preventScroll:true})};if(quieto)return fin();z.className='';void z.offsetWidth;z.className='cierra';setTimeout(fin,430)}
 function detalle(){const m=docs.find(x=>x.id===abierta);if(!m)return cerrar();const a=arte(m),deu=m.clase==='deuda',s=suma(m.id),p=deu?pctD(m):pct(m),z=$('zoom'),fotos=Array.isArray(m.fotos)?m.fotos:[];
  z.style.setProperty('--fondo',a.f);z.style.setProperty('--tinte',a.c);$('zNom').textContent=m.nombre;$('zNum').textContent=!deu?meta$(m):tot(m)?(m.previas==null?`${num(m.cuota)} soles al mes, ${num(m.cuotas)} cuotas`:`${num(pagado(m))} de ${num(tot(m))} soles pagados`):m.prestado?`Préstamo de ${num(m.prestado)} soles`:'Faltan datos';$('zPTit').textContent=deu?'Nota':'Para qué lo hago';$('zEditar').textContent=deu?'Editar deuda':'Editar meta';$('zBar').style.width=p*100+'%';
- $('zRitmo').textContent=deu?estado(m)+interes(m):ritmo(m,s);$('zPorque').textContent=m.porque||(deu?'Sin nota.':'Todavía no escribiste el motivo. Agrégalo en «Editar meta».');$('zRegar').textContent=deu?'Registrar pago':m.tipo==='soles'?'Agregar soles':'Marcar un día';
+ $('zRitmo').textContent=deu?estado(m)+interes(m):ritmo(m,s)+recibe(m,s);libre(m);$('zPorque').textContent=m.porque||(deu?'Sin nota.':'Todavía no escribiste el motivo. Agrégalo en «Editar meta».');$('zRegar').textContent=deu?'Registrar pago':m.tipo==='soles'?'Agregar soles':'Marcar un día';
  const vistas=deu&&p<1?[`<path fill="#f2d985" d="M0 0h200v200H0z"/><path fill="#5fa079" d="M0 96q30-30 60-8t70-10 70 8v60H0z"/><path fill="#4c9c50" d="M0 118q100-16 200 0v82H0z"/><ellipse cx="92" cy="164" rx="74" ry="9" fill="#143825" opacity=".5"/><g transform="translate(92 162) scale(${(1.12-p*.45).toFixed(2)})">${sapo(m,deudas.indexOf(m),1)}</g><circle cx="184" cy="98" r="8" fill="#8fdc3c" stroke="#2c5a12" stroke-width="2.5"/>`,...a.v]:a.v,k=m.arte+(deu?p.toFixed(2):'')+fotos.join();if($('zFotos').dataset.k!==k){$('zFotos').dataset.k=k;$('zFotos').innerHTML=fotos.map((f,i)=>{const u=srcFoto(f);return`<figure${u?'':' class="sinfoto"'}>${u?`<img src="${u}" alt="Foto ${i+1} de ${esc(m.nombre)}">`:'<p>Esta foto no está guardada en este navegador.</p>'}<button data-q="${esc(f)}">Quitar foto</button></figure>`}).join('')+vistas.map((v,i)=>`<figure><svg viewBox="0 14 200 172" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${a.n}, vista ${i+1}">${v}</svg></figure>`).join('');lugar()}
  const dias=m.tipo!=='soles';$('zCalBox').hidden=!dias;$('zHistBox').hidden=dias;
  if(dias){const h=new Date();h.setHours(12,0,0,0);const ini=new Date(h);ini.setDate(h.getDate()-28-(h.getDay()+6)%7);const hechos=new Set(de(m.id).map(r=>r.fecha)),f=document.activeElement?.dataset?.d;let t=['L','M','X','J','V','S','D'].map(d=>`<span>${d}</span>`).join('');
   for(let i=0;i<35;i++){const d=new Date(ini);d.setDate(ini.getDate()+i);const q=iso(d);t+=`<button data-d="${q}" aria-pressed="${hechos.has(q)}" aria-label="${leg(q)}" ${d>h?'disabled':''}>${d.getDate()}</button>`}$('zCal').innerHTML=t;if(f)$('zCal').querySelector(`[data-d="${f}"]`)?.focus()}
  else $('zHist').innerHTML=de(m.id).map(r=>`<li><b>${num(r.valor)} soles</b><span>${esc(leg(r.fecha))}${r.nota?' · '+esc(r.nota):''}</span><button class="txt" data-x="${esc(r.id)}">Quitar</button></li>`).join('')||`<li><span>${deu?'Aún no registras pagos aquí. Cada uno encoge al sapo.':'Aún no hay aportes. El primero enciende la primera escama del fruto.'}</span></li>`}
+/* Cuota liberada: en la meta, cuánto le llega cada mes; en la deuda pagada, a qué meta pasa su cuota. */
+function recibe(m,s){if(m.tipo!=='soles')return'';const l=liberadoPara(m.id,deudas,suma);if(!l.monto)return'';const f=+m.total?m.total-s:0,c=conLiberado(f,l.monto);
+ return` Recibe ${num(l.monto)} soles al mes de ${l.de.length===1?'la deuda que pagaste':'las deudas que pagaste'} (${l.de.map(d=>d.nombre).join(', ')}).${c?` Solo con eso, llegas hacia ${c}.`:''}`}
+function libre(m){const ok=m.clase==='deuda'&&deudaTerminada(m,suma(m.id))&&+m.cuota>0;$('zLibre').hidden=!ok;if(!ok)return;
+ const ops=metas.filter(x=>x.tipo==='soles'&&(x.id===m.destino||!(+x.total&&suma(x.id)>=x.total)));
+ $('zLibTxt').textContent=`Tu cuota de ${num(m.cuota)} soles ya está libre. Pásala a:`;
+ $('zDest').innerHTML='<option value="">Ninguna meta por ahora</option>'+ops.map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('');$('zDest').value=ops.some(x=>x.id===m.destino)?m.destino:''}
+$('zDest').onchange=async()=>{const m=actual(),v=$('zDest').value,c=limpia(m),meta=metas.find(x=>x.id===v);
+ try{await guardar('metas',m.id,{...c,destino:v||null});toast(meta?`Los ${num(m.cuota)} soles de ${m.nombre} pasan a ${meta.nombre}`:'La cuota libre no va a ninguna meta',()=>guardar('metas',m.id,c))}catch{toast(falla)}};
+
 /* Interés y corona: solo para deudas sin terminar. */
 function interes(m){if(pctD(m)>=1)return'';const r=sapoPrincipal(deudas,suma),t=teaDeuda(m);
  if(r.d===m)return` Sapo principal: es tu deuda con más interés, cerca de ${pctTexto(r.tea)} al año. Si te sobra dinero, adelanta pagos aquí primero.`;

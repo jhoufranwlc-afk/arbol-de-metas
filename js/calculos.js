@@ -37,6 +37,17 @@ function sapoPrincipal(ds,sumaDe){const vivas=ds.filter(d=>avanceDeuda(d,sumaDe(
  return con[0].tea>0?{d:con[0].d,tea:con[0].tea}:{falta:[]}}
 const pctTexto=t=>num(Math.round(t*1000)/10)+' %';
 
+/* ---------- cuota liberada ---------- */
+/* Al terminar una deuda, su cuota pasa a una meta en soles (d.destino = id de la meta). */
+const deudaTerminada=(d,s)=>totalDeuda(d)>0&&avanceDeuda(d,s)>=1;
+/* Meta sugerida: la meta en soles sin terminar con la fecha límite más cercana (las sin fecha, al final). */
+function siguienteMeta(ms,sumaDe){return ms.filter(m=>m.tipo==='soles'&&!m.clase&&!(+m.total&&sumaDe(m.id)>=m.total))
+ .sort((a,b)=>(a.fin?0:1)-(b.fin?0:1)||String(a.fin).localeCompare(String(b.fin))||(a.orden||0)-(b.orden||0))[0]||null}
+/* Soles al mes que recibe una meta de deudas ya pagadas. */
+function liberadoPara(id,ds,sumaDe){const de=ds.filter(d=>d.destino===id&&deudaTerminada(d,sumaDe(d.id))&&+d.cuota>0);return{monto:de.reduce((a,d)=>a+(+d.cuota),0),de}}
+/* Mes en que se llega a una meta solo con lo liberado. */
+function conLiberado(falta,porMes,hoy=new Date()){if(!(porMes>0)||!(falta>0))return null;const e=new Date(hoy);e.setDate(1);e.setMonth(e.getMonth()+Math.ceil(falta/porMes));return e.toLocaleDateString('es-PE',{month:'long',year:'numeric'})}
+
 /* ---------- gastos fijos ---------- */
 /* Lo que sale cada mes: gastos fijos más las cuotas de las deudas que siguen vivas. */
 const totalGastos=gs=>gs.reduce((a,g)=>a+(+g.monto||0),0);
@@ -54,4 +65,4 @@ function ritmoMeta(m,s,rs,hoy=new Date()){if(!+m.total)return'Todavía no hay mo
  if(rs.length>1){const d=(hoy.getTime()-deIso(rs[rs.length-1].fecha))/864e5;if(d>=14&&s>0){const q=falta/(s/d);return f+(q<60?`A tu ritmo, llegas en unos ${Math.ceil(q)} días.`:`A tu ritmo, llegas en unos ${Math.ceil(q/30.4)} meses.`)}}
  return f+'Con una fecha límite te digo cuánto avanzar cada mes o semana.'}
 
-if(typeof module==='object'&&module.exports)module.exports={esc,num,iso,deIso,leg,uni,monto,sumaDe,avanceMeta,textoMeta,totalDeuda,pagadoDeuda,cuotasHechas,avanceDeuda,textoDeuda,enAnios,filaAnio,estadoDeuda,ritmoMeta,teaDeuda,datosCompletos,sapoPrincipal,pctTexto,totalGastos};
+if(typeof module==='object'&&module.exports)module.exports={esc,num,iso,deIso,leg,uni,monto,sumaDe,avanceMeta,textoMeta,totalDeuda,pagadoDeuda,cuotasHechas,avanceDeuda,textoDeuda,enAnios,filaAnio,estadoDeuda,ritmoMeta,teaDeuda,datosCompletos,sapoPrincipal,pctTexto,totalGastos,deudaTerminada,siguienteMeta,liberadoPara,conLiberado};

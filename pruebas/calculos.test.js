@@ -133,3 +133,18 @@ test('gastos fijos: suma de lo que sale cada mes', ()=>{
  assert.equal(c.totalGastos([{monto:80},{monto:45.5},{monto:null}]),125.5);
  assert.equal(c.totalGastos([]),0);
 });
+
+test('cuota liberada: la deuda pagada pasa su cuota a una meta', ()=>{
+ const pagada={id:'d',clase:'deuda',nombre:'D',cuota:200,cuotas:10,previas:10,destino:'m2'},viva={id:'v',clase:'deuda',cuota:100,cuotas:10,previas:2,destino:'m2'};
+ const nada=()=>0;
+ assert.equal(c.deudaTerminada(pagada,0),true);
+ assert.equal(c.deudaTerminada(viva,0),false);
+ const l=c.liberadoPara('m2',[pagada,viva],nada);
+ assert.equal(l.monto,200,'solo cuenta la deuda ya pagada');assert.deepEqual(l.de,[pagada]);
+ assert.equal(c.liberadoPara('otra',[pagada],nada).monto,0);
+ const ms=[{id:'a',tipo:'soles',total:100,orden:1},{id:'b',tipo:'soles',total:500,fin:'2028-01-01',orden:2},{id:'c',tipo:'soles',total:500,fin:'2027-06-01',orden:3},{id:'e',tipo:'dias',total:30,fin:'2026-12-30'}];
+ assert.equal(c.siguienteMeta(ms,nada).id,'c','la de fecha más cercana, solo en soles');
+ assert.equal(c.siguienteMeta(ms,id=>id==='c'?500:0).id,'b','salta las metas cumplidas');
+ assert.equal(c.conLiberado(1000,200,HOY),'mayo de 2027');
+ assert.equal(c.conLiberado(0,200,HOY),null);
+});

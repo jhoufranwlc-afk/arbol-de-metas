@@ -57,6 +57,7 @@ main{position:relative;background:#01080a}
 #zNum{font:400 clamp(26px,3.6vw,38px)/1.1 "Lilita One",sans-serif;margin:12px 0 8px;font-variant-numeric:tabular-nums}
 .barra{height:20px;border-radius:10px;background:#0006;overflow:hidden}.barra i{display:block;height:100%;background:var(--tinte);border-radius:10px;transition:width .8s}
 #zRitmo{margin:8px 0 0}
+#zLibre{margin-top:14px;background:#0004;border:1.5px solid var(--tinte);border-radius:14px;padding:4px 14px 14px}
 #zoom h3{font-size:22px;margin:26px 0 6px}
 #zPorque{margin:0;font-size:18px;white-space:pre-line;max-width:60ch}
 #zCal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:430px}
