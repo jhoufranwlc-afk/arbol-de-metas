@@ -2,7 +2,7 @@
    guardar() y borrar() son la única vía de escritura. */
 
 /* ---------- estado ---------- */
-let docs=[],metas=[],deudas=[],regs=[],fotos=[],idb=null,callado=false,listo={m:0,r:0};
+let docs=[],metas=[],deudas=[],gastos=[],regs=[],fotos=[],idb=null,callado=false,listo={m:0,r:0};
 /* atajos sobre los registros en memoria; los cálculos están en calculos.js */
 const de=id=>regs.filter(r=>r.meta===id),suma=id=>sumaDe(regs,id),pct=m=>avanceMeta(m,suma(m.id));
 const pagado=d=>pagadoDeuda(d,suma(d.id)),tot=totalDeuda,hechas=d=>cuotasHechas(d,suma(d.id)),pctD=d=>avanceDeuda(d,suma(d.id));
@@ -25,22 +25,22 @@ async function guardar(col,id,data,remoto){const x={...data,id},c=marca(col,id,0
 async function borrar(col,id,remoto){const c=marca(col,id,1,remoto);if(idb)await tx([col,'cambios'],'readwrite',t=>{t.objectStore(col).delete(id);t.objectStore('cambios').put(c)});cambios.set(c.k,c);
  const a=local[col](),i=a.findIndex(x=>x.id===id);if(i>=0)a.splice(i,1);if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}if(col!=='fotos'&&!callado){ordenar();pintar()}if(!remoto)alCambiar?.()}
 const srcFoto=id=>{if(urls[id])return urls[id];const f=fotos.find(x=>x.id===id);return f?.blob?urls[id]=URL.createObjectURL(f.blob):''};
-const ordenar=()=>{docs.sort((a,b)=>(a.orden||0)-(b.orden||0));metas=docs.filter(m=>m.clase!=='deuda');deudas=docs.filter(m=>m.clase==='deuda');regs.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||(b.ts||0)-(a.ts||0))};
+const ordenar=()=>{docs.sort((a,b)=>(a.orden||0)-(b.orden||0));metas=docs.filter(m=>!m.clase);deudas=docs.filter(m=>m.clase==='deuda');gastos=docs.filter(m=>m.clase==='gasto');regs.sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha))||(b.ts||0)-(a.ts||0))};
 const limpia=({id,...x})=>x;
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- copias ---------- */
 const aB64=b=>new Promise((ok,mal)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>mal(r.error);r.readAsDataURL(b)});
 const deB64=(d,tipo)=>{const s=atob(d),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:tipo})};
-const cuenta=(m,r,f)=>{const d=m.filter(x=>x.clase==='deuda').length,p=(n,a,b)=>num(n)+' '+(n===1?a:b);return`${p(m.length-d,'meta','metas')}, ${p(d,'deuda','deudas')}, ${p(r,'registro','registros')} y ${p(f,'foto','fotos')}`};
+const cuenta=(m,r,f)=>{const d=m.filter(x=>x.clase==='deuda').length,g=m.filter(x=>x.clase==='gasto').length,p=(n,a,b)=>num(n)+' '+(n===1?a:b);return`${p(m.length-d-g,'meta','metas')}, ${p(d,'deuda','deudas')}, ${g?p(g,'gasto fijo','gastos fijos')+', ':''}${p(r,'registro','registros')} y ${p(f,'foto','fotos')}`};
 /* Revisa una copia antes de tocar nada. Devuelve los datos listos o lanza un mensaje claro. */
 function validar(o){const fallo=t=>{throw new Error(t)},fecha=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(deIso(s)),cifra=v=>v==null||typeof v==='number'&&isFinite(v)&&v>=0,texto=v=>v==null||typeof v==='string';
  if(!o||typeof o!=='object'||Array.isArray(o))fallo('El archivo no es una copia del árbol.');
  if(typeof o.version!=='number')fallo('El archivo no es una copia del árbol: le falta la versión.');if(o.version>1)fallo('Esta copia es de una versión más nueva de la página.');
  if(!Array.isArray(o.metas))fallo('La copia no trae la lista de metas.');if(o.registros!=null&&!Array.isArray(o.registros))fallo('La lista de registros de la copia está dañada.');
  const ids=new Set();o.metas.forEach((m,i)=>{const q=`La meta ${i+1}`;if(!m||typeof m!=='object')fallo(q+' está dañada.');if(typeof m.id!=='string'||!m.id)fallo(q+' no tiene identificador.');if(ids.has(m.id))fallo(q+' está repetida.');ids.add(m.id);
-  if(typeof m.nombre!=='string'||!m.nombre.trim())fallo(q+' no tiene nombre.');if(m.tipo!=='soles'&&m.tipo!=='dias')fallo(`«${m.nombre}» tiene un tipo desconocido.`);if(m.clase!=null&&m.clase!=='deuda')fallo(`«${m.nombre}» tiene una clase desconocida.`);
-  for(const k of['total','cuota','cuotas','previas','prestado','orden'])if(!cifra(m[k]))fallo(`«${m.nombre}»: el dato «${k}» no es un número válido.`);
+  if(typeof m.nombre!=='string'||!m.nombre.trim())fallo(q+' no tiene nombre.');if(m.tipo!=='soles'&&m.tipo!=='dias')fallo(`«${m.nombre}» tiene un tipo desconocido.`);if(m.clase!=null&&m.clase!=='deuda'&&m.clase!=='gasto')fallo(`«${m.nombre}» tiene una clase desconocida.`);
+  for(const k of['total','cuota','cuotas','previas','prestado','orden','monto'])if(!cifra(m[k]))fallo(`«${m.nombre}»: el dato «${k}» no es un número válido.`);
   if(m.fin!=null&&!fecha(m.fin))fallo(`«${m.nombre}»: la fecha límite no es válida.`);for(const k of['arte','porque'])if(!texto(m[k]))fallo(`«${m.nombre}»: el dato «${k}» está dañado.`);
   if(m.fotos!=null&&!(Array.isArray(m.fotos)&&m.fotos.every(f=>typeof f==='string')))fallo(`«${m.nombre}»: la lista de fotos está dañada.`)});
  const rids=new Set(),registros=(o.registros||[]).map((r,i)=>{const q=`El registro ${i+1}`;if(!r||typeof r!=='object')fallo(q+' está dañado.');if(typeof r.id!=='string'||!r.id)fallo(q+' no tiene identificador.');if(rids.has(r.id))fallo(q+' está repetido.');rids.add(r.id);

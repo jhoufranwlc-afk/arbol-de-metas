@@ -66,8 +66,8 @@ function dibujar(){
   if(quieto)return`<g transform="translate(${(x0+p.tx)/2} ${(y0+p.ty)/2-22})">${g}</g>`;
   return`<g opacity="0">${g}<animateMotion dur="3s" begin="${be}s" repeatCount="indefinite" calcMode="linear" keyTimes="0;.3;1" keyPoints="0;1;1" path="${via}"/><animate attributeName="opacity" dur="3s" begin="${be}s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;.3" values="1;0"/></g><g transform="translate(${p.tx} ${p.ty})" opacity="0"><path d="M${p.l*6}-16l${p.l*14}-10M${p.l*12} 0h${p.l*18}M${p.l*6} 16l${p.l*14} 10" stroke="#8fdc3c" stroke-width="7" stroke-linecap="round"/><animate attributeName="opacity" dur="3s" begin="${be}s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;.3;.4" values="0;1;0"/></g>`}).join('');
  const so=metas.filter(m=>m.tipo==='soles').reduce((a,m)=>a+suma(m.id),0),di=metas.filter(m=>m.tipo!=='soles').reduce((a,m)=>a+suma(m.id),0),cu=deudas.filter(d=>pctD(d)<1).reduce((a,d)=>a+(+d.cuota||0),0);
- $('tSoles').textContent=num(so)+' soles';$('tDias').textContent=num(di)+(di===1?' día':' días');$('tCuotas').textContent=num(cu)+' soles';
- const carga=listo.m&&listo.r;$('vacio').hidden=!!(carga&&docs.length);if(carga&&!docs.length)$('vtxt').textContent='Tu árbol todavía no tiene frutos. Crea tu primera meta con «Nueva meta» o carga tus datos con «Importar copia».';
+ $('tSoles').textContent=num(so)+' soles';$('tDias').textContent=num(di)+(di===1?' día':' días');$('tCuotas').textContent=num(cu)+' soles';$('tGastos').textContent=num(totalGastos(gastos))+' soles';
+ const carga=listo.m&&listo.r;const hay=metas.length+deudas.length;$('vacio').hidden=!!(carga&&hay);if(carga&&!hay)$('vtxt').textContent='Tu árbol todavía no tiene frutos. Crea tu primera meta con «Nueva meta» o carga tus datos con «Importar copia».';
 }
 function pintar(){const f=document.activeElement?.id;dibujar();if(/^[frd]-\d/.test(f||''))$(f)?.focus({preventScroll:true});if(abierta)detalle()}
 

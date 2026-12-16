@@ -37,6 +37,10 @@ function sapoPrincipal(ds,sumaDe){const vivas=ds.filter(d=>avanceDeuda(d,sumaDe(
  return con[0].tea>0?{d:con[0].d,tea:con[0].tea}:{falta:[]}}
 const pctTexto=t=>num(Math.round(t*1000)/10)+' %';
 
+/* ---------- gastos fijos ---------- */
+/* Lo que sale cada mes: gastos fijos más las cuotas de las deudas que siguen vivas. */
+const totalGastos=gs=>gs.reduce((a,g)=>a+(+g.monto||0),0);
+
 /* ---------- tiempo ---------- */
 const enAnios=(n,hoy=new Date())=>{const d=new Date(hoy);d.setFullYear(d.getFullYear()+n);return d};
 /* Fila de la línea de tiempo: 1 = dentro de un año. 0 = sin fecha. */
@@ -50,4 +54,4 @@ function ritmoMeta(m,s,rs,hoy=new Date()){if(!+m.total)return'Todavía no hay mo
  if(rs.length>1){const d=(hoy.getTime()-deIso(rs[rs.length-1].fecha))/864e5;if(d>=14&&s>0){const q=falta/(s/d);return f+(q<60?`A tu ritmo, llegas en unos ${Math.ceil(q)} días.`:`A tu ritmo, llegas en unos ${Math.ceil(q/30.4)} meses.`)}}
  return f+'Con una fecha límite te digo cuánto avanzar cada mes o semana.'}
 
-if(typeof module==='object'&&module.exports)module.exports={esc,num,iso,deIso,leg,uni,monto,sumaDe,avanceMeta,textoMeta,totalDeuda,pagadoDeuda,cuotasHechas,avanceDeuda,textoDeuda,enAnios,filaAnio,estadoDeuda,ritmoMeta,teaDeuda,datosCompletos,sapoPrincipal,pctTexto};
+if(typeof module==='object'&&module.exports)module.exports={esc,num,iso,deIso,leg,uni,monto,sumaDe,avanceMeta,textoMeta,totalDeuda,pagadoDeuda,cuotasHechas,avanceDeuda,textoDeuda,enAnios,filaAnio,estadoDeuda,ritmoMeta,teaDeuda,datosCompletos,sapoPrincipal,pctTexto,totalGastos};

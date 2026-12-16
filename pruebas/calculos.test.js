@@ -128,3 +128,8 @@ test('sapo principal: la deuda con más interés, solo con datos completos', ()=
  // sin intereses no hay corona
  assert.equal(c.sapoPrincipal([{...a,prestado:1200},{...b,prestado:1140}],nada).d,undefined);
 });
+
+test('gastos fijos: suma de lo que sale cada mes', ()=>{
+ assert.equal(c.totalGastos([{monto:80},{monto:45.5},{monto:null}]),125.5);
+ assert.equal(c.totalGastos([]),0);
+});

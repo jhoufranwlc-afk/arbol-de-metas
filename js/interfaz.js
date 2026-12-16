@@ -75,6 +75,24 @@ $('fDeuda').onsubmit=async e=>{e.preventDefault();const n=$('dNom').value.trim()
 $('dBorrar').onclick=async()=>{if(!seguro){seguro=true;$('dBorrar').textContent='¿Seguro? Toca otra vez para eliminar la deuda';return}const v=docs.find(x=>x.id===editando),c=limpia(v);try{await borrar('metas',v.id);$('dDeuda').close();cerrar();toast('Deuda eliminada',()=>guardar('metas',v.id,c))}catch{error('dErr',falla)}};
 document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
+/* ---------- gastos fijos ---------- */
+let gEdit=null;
+function panelGastos(){const t=totalGastos(gastos),cu=deudas.filter(d=>pctD(d)<1).reduce((a,d)=>a+(+d.cuota||0),0);
+ $('gSuma').textContent=gastos.length?`${num(t)} soles al mes en gastos fijos.${cu?` Con tus cuotas, salen ${num(t+cu)} soles cada mes.`:''}`:'Anota lo que pagas todos los meses: alquiler, luz, agua, internet, celular. Así sabes cuánto sale antes de ahorrar.';
+ $('gLista').innerHTML=gastos.map(g=>`<li><b>${esc(g.nombre)}</b><span>${num(g.monto)} soles</span><button type="button" class="txt" data-e="${esc(g.id)}">Editar</button><button type="button" class="txt" data-x="${esc(g.id)}">Quitar</button></li>`).join('');
+ $('gForm').textContent=gEdit?'Cambiar gasto':'Agregar gasto';$('gOk').textContent=gEdit?'Guardar cambio':'Agregar';$('gOtro').hidden=!gEdit}
+function limpiarG(){gEdit=null;$('gNom').value=$('gMonto').value='';$('gErr').hidden=true;panelGastos()}
+$('bGastos').onclick=()=>{limpiarG();$('dGastos').showModal()};
+$('gOtro').onclick=limpiarG;
+$('gLista').onclick=async e=>{const ed=gastos.find(g=>g.id===e.target.dataset.e),x=gastos.find(g=>g.id===e.target.dataset.x);
+ if(ed){gEdit=ed.id;$('gNom').value=ed.nombre;$('gMonto').value=ed.monto;$('gErr').hidden=true;panelGastos();$('gNom').focus()}
+ if(x){const c=limpia(x);try{await borrar('metas',x.id);if(gEdit===x.id)limpiarG();else panelGastos();toast('Gasto quitado: '+x.nombre,async()=>{await guardar('metas',x.id,c);if($('dGastos').open)panelGastos()})}catch{error('gErr',falla)}}};
+$('fGastos').onsubmit=async e=>{e.preventDefault();const n=$('gNom').value.trim(),v=monto($('gMonto').value);
+ if(!n)return error('gErr','Ponle un nombre al gasto, por ejemplo Internet.');if(!(v>0))return error('gErr','Escribe cuánto pagas al mes, por ejemplo 80.');
+ const viejo=docs.find(x=>x.id===gEdit),id=gEdit||nid();$('gOk').disabled=true;
+ try{await guardar('metas',id,{...(viejo?limpia(viejo):{orden:Math.max(0,...docs.map(m=>m.orden||0))+1,fotos:[]}),clase:'gasto',tipo:'soles',nombre:n,monto:v});toast(viejo?'Gasto guardado':'Gasto agregado: '+n);limpiarG();$('gNom').focus()}
+ catch{error('gErr',falla)}finally{$('gOk').disabled=false}};
+
 /* ---------- toques ---------- */
 const tocar=e=>{const f=e.target.closest('.fruto'),r=e.target.closest('.raiz');const d=e.target.closest('.rama');if(f)abrir(metas[+f.dataset.i],f);else if(d)abrir(deudas[+d.dataset.i],d);else if(r)regar(metas[+r.dataset.i])};
 $('arbol').addEventListener('click',tocar);

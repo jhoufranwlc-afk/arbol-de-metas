@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Mi árbol">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head><body>
-<header><h1>Mi árbol de metas</h1><p><b id="tSoles">0 soles</b>juntados</p><p><b id="tDias">0 días</b>cumplidos</p><p><b id="tCuotas">0 soles</b>en cuotas al mes</p><button id="nueva" class="go">Nueva meta</button><button id="nuevaD">Nueva deuda</button><div class="copias"><button id="exportar">Exportar copia</button><button id="importar">Importar copia</button><button id="sync">Sincronizar</button><input id="iFile" type="file" accept="application/json,.json" hidden aria-label="Elegir copia"></div></header>
+<header><h1>Mi árbol de metas</h1><p><b id="tSoles">0 soles</b>juntados</p><p><b id="tDias">0 días</b>cumplidos</p><p><b id="tCuotas">0 soles</b>en cuotas al mes</p><button id="bGastos" class="dato" aria-label="Gastos fijos del mes: ver y editar"><b id="tGastos">0 soles</b>gastos fijos al mes</button><button id="nueva" class="go">Nueva meta</button><button id="nuevaD">Nueva deuda</button><div class="copias"><button id="exportar">Exportar copia</button><button id="importar">Importar copia</button><button id="sync">Sincronizar</button><input id="iFile" type="file" accept="application/json,.json" hidden aria-label="Elegir copia"></div></header>
 <p id="aviso" role="status" hidden></p>
 <main><svg id="fondo" aria-hidden="true"></svg><svg id="luz" aria-hidden="true"></svg><svg id="arbol" role="group" aria-label="Árbol con tus metas como frutos y sus raíces"></svg><svg id="tiros" aria-hidden="true"></svg><div id="vacio"><span id="vtxt">Despertando el árbol…</span></div></main>
 
@@ -45,6 +45,11 @@
 <label>Dibujo<select id="dArte"></select></label><label>Nota<textarea id="dNota" rows="3" maxlength="800"></textarea></label>
 <p class="err" id="dErr" role="alert" hidden></p><div class="fila"><button type="button" data-cerrar>Cancelar</button><button class="go">Guardar</button></div>
 <button type="button" class="txt" id="dBorrar">Eliminar esta deuda</button></form></dialog>
+<dialog id="dGastos" aria-labelledby="gTit"><form id="fGastos"><h2 id="gTit">Gastos fijos del mes</h2>
+<p id="gSuma"></p><ul id="gLista"></ul>
+<h3 id="gForm">Agregar gasto</h3>
+<div class="dos"><label>Nombre<input id="gNom" maxlength="40" autocomplete="off" placeholder="Ej. Internet"></label><label>Soles al mes<input id="gMonto" inputmode="decimal" autocomplete="off" placeholder="Ej. 80"></label></div>
+<p class="err" id="gErr" role="alert" hidden></p><div class="fila"><button type="button" data-cerrar>Cerrar</button><button type="button" id="gOtro" hidden>Cancelar cambio</button><button class="go" id="gOk">Agregar</button></div></form></dialog>
 <dialog id="dImportar" aria-labelledby="iTit"><form id="fImportar"><h2 id="iTit">¿Reemplazar tus datos?</h2>
 <p id="iTxt"></p><p>Si quieres conservar lo actual, primero usa «Exportar copia».</p>
 <p class="err" id="iErr" role="alert" hidden></p><div class="fila"><button type="button" data-cerrar>Cancelar</button><button class="go" id="iOk">Reemplazar</button></div></form></dialog>
