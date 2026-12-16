@@ -5,10 +5,10 @@
 
 ## Estado actual
 
-- **Versión:** 5 (publicada en GitHub Pages, repositorio público).
+- **Versión:** 5 (publicada en Cloudflare Pages con Access; el repositorio es público).
 - **Qué funciona:** app instalable que abre sin internet; sincronización cifrada Mac–iPhone con frase secreta; servidor para Cloudflare Pages + D1 protegido con Access. 21 pruebas con `node --test`.
-- **Pendiente:** decidir qué hacer con el botón Sincronizar (en GitHub Pages no hay servidor) y con el proyecto de Cloudflare que quedó a medias; probar en el iPhone.
-- **Siguiente paso:** probar en la Mac y el iPhone desde GitHub Pages; luego visto bueno de la Etapa 3.
+- **Pendiente:** que Jhoufran entre con el código del correo y active la sincronización en la Mac y luego en el iPhone. La copia en GitHub Pages abre pero no sincroniza.
+- **Siguiente paso:** probar la sincronización real Mac–iPhone; luego visto bueno de la Etapa 3.
 
 ## Reglas de esta bitácora
 
@@ -20,6 +20,13 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-16 16:50 (Perú) — Vuelta a Cloudflare y configuración terminada
+
+- **Pedido:** tras entender que GitHub Pages no puede guardar datos, Jhoufran eligió seguir con Cloudflare para sincronizar.
+- **Hecho (desde su Chrome):** conexión `DB` a la base D1; Access protege la dirección principal y las de prueba, solo su correo, con código al correo y sesión de 1 mes (equipo de Zero Trust `arbol-de-metas-pages`); variables `EQUIPO`, `AUD` y `CORREO`; publicación repetida con éxito (el servidor compiló).
+- **Gratis:** solo se usó lo gratuito (Pages, D1 y Zero Trust Free con un usuario). En el plan gratis de Pages y D1, si se pasa el límite diario, deja de responder hasta el día siguiente; no cobra.
+- **Probado:** sin sesión, la página y `/api/` redirigen al inicio de sesión de Access, también con un pase falso. Falta que Jhoufran entre y sincronice.
 
 ### 2026-12-16 (Perú) — Cambio a GitHub Pages público
 
