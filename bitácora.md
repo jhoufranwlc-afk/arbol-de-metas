@@ -5,10 +5,10 @@
 
 ## Estado actual
 
-- **Versión:** 5 (publicada en Cloudflare Pages con Access; el repositorio es público).
+- **Versión:** 5 (Etapa 3 aprobada: publicada en Cloudflare Pages con Access y sincronización cifrada funcionando).
 - **Qué funciona:** app instalable que abre sin internet; sincronización cifrada Mac–iPhone con frase secreta; servidor para Cloudflare Pages + D1 protegido con Access. 21 pruebas con `node --test`.
-- **Pendiente:** que Jhoufran entre con el código del correo y active la sincronización en la Mac y luego en el iPhone. La copia en GitHub Pages abre pero no sincroniza.
-- **Siguiente paso:** probar la sincronización real Mac–iPhone; luego visto bueno de la Etapa 3.
+- **Pendiente:** instalar la app en el iPhone desde Safari (Agregar a inicio) y sincronizarla ahí también; la copia en GitHub Pages no sincroniza.
+- **Siguiente paso:** Etapa 4, en el orden que elija Jhoufran.
 
 ## Reglas de esta bitácora
 
@@ -20,6 +20,11 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-16 17:20 (Perú) — Etapa 3 aprobada
+
+- **Probado por Jhoufran:** activó la sincronización en la Mac y en el iPhone; una meta creada en un aparato apareció en el otro. Dijo: "se sincroniza correctamente".
+- **Pendiente:** Etapa 4 (orden a elegir).
 
 ### 2026-12-16 (Perú) — Página publicada abre en Mac y iPhone
 
