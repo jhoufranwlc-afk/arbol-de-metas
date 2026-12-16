@@ -36,6 +36,7 @@ Página personal (HTML, CSS y JS puros) que muestra metas, ahorros y deudas como
 
 - Avance de meta = suma de registros / `total`. Pagado de deuda = `previas × cuota` + suma de registros; total = `cuota × cuotas`.
 - `null` = "todavía no lo sé"; nunca convertirlo en cero.
+- En `metas` conviven metas (sin `clase`), deudas (`clase: 'deuda'`, con `destino` = meta que recibe su cuota al terminar) y gastos fijos (`clase: 'gasto'`, con `monto`).
 - Metas por días: id del registro `idMeta_fecha` (un día no se cuenta dos veces).
 
 ## Privacidad

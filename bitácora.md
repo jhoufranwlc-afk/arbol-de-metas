@@ -5,10 +5,10 @@
 
 ## Estado actual
 
-- **Versión:** 5 (Etapa 3 aprobada: publicada en Cloudflare Pages con Access y sincronización cifrada funcionando).
-- **Qué funciona:** app instalable que abre sin internet; sincronización cifrada Mac–iPhone con frase secreta; servidor para Cloudflare Pages + D1 protegido con Access. 21 pruebas con `node --test`.
-- **Pendiente:** instalar la app en el iPhone desde Safari (Agregar a inicio) y sincronizarla ahí también; la copia en GitHub Pages no sincroniza.
-- **Siguiente paso:** Etapa 4, en el orden que elija Jhoufran.
+- **Versión:** 6 (Etapa 4 construida: corona del sapo principal, gastos fijos, cuota liberada, racha y celebración).
+- **Qué funciona:** app instalable sin internet, sincronización cifrada Mac–iPhone por Cloudflare, y las cuatro mejoras de la Etapa 4. 27 pruebas con `node --test`.
+- **Pendiente:** publicar (push a GitHub) con aprobación de Jhoufran y que pruebe la Etapa 4 con sus datos; instalar la app desde Safari en el iPhone.
+- **Siguiente paso:** visto bueno de la Etapa 4.
 
 ## Reglas de esta bitácora
 
@@ -20,6 +20,18 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-16 (Perú) — Etapa 4: las cuatro mejoras
+
+- **Pedido:** Jhoufran pidió hacer los cuatro pasos seguidos, avisando al terminar cada uno. Eligió gastos fijos (no del día a día), racha por semanas, y aprobó dos datos nuevos.
+- **Datos nuevos (aprobados):** gastos fijos como `clase: 'gasto'` con `monto`, dentro de `metas`; y `destino` en una deuda (id de la meta que recibe su cuota). Lo ya guardado sigue abriendo; `validar` acepta ambos.
+- **1. Corona del sapo principal:** tasa anual de cada deuda a partir de lo prestado, la cuota y las cuotas (`teaDeuda`). Corona dorada solo con dos o más deudas vivas y todas con datos completos; si falta algo, el detalle dice qué completar.
+- **2. Gastos fijos:** dato «gastos fijos al mes» arriba; al tocarlo, lista para agregar, editar y quitar, con total y lo que sale sumando cuotas.
+- **3. Cuota liberada:** al registrar el último pago, la cuota pasa a la meta en soles con la fecha más cercana; se cambia en el detalle de la deuda pagada. La meta dice cuánto recibe y cuándo llega solo con eso; el aporte se sugiere con ese monto.
+- **4. Racha y celebración:** semanas seguidas con algún registro (y la mejor racha). Celebración con hojas y chispas al 25/50/75/100 %, al pagar una deuda y a las 4, 8, 12, 26 y 52 semanas. Con «reducir movimiento», solo el mensaje.
+- **Arreglo:** una prueba de sincronización fallaba a veces porque buscaba «m1» dentro del texto cifrado; ahora busca textos que no pueden salir por casualidad.
+- **Error encontrado y corregido:** el botón de gastos tenía id `gastos`, igual que la lista; se renombró a `bGastos`.
+- **Probado:** 27 pruebas; en el navegador con datos inventados, en computadora y a 390 px (corona, gastos, cuota liberada, celebración). No probado: Safari/iPhone y con sus datos reales.
 
 ### 2026-12-16 17:20 (Perú) — Etapa 3 aprobada
 
