@@ -5,10 +5,10 @@
 
 ## Estado actual
 
-- **Versión:** 5 (Etapa 3 construida, falta publicarla).
+- **Versión:** 5 (publicada en GitHub Pages, repositorio público).
 - **Qué funciona:** app instalable que abre sin internet; sincronización cifrada Mac–iPhone con frase secreta; servidor para Cloudflare Pages + D1 protegido con Access. 21 pruebas con `node --test`.
-- **Pendiente:** en Cloudflare faltan la conexión `DB` a D1, Access, las variables `EQUIPO`, `AUD` y `CORREO` y volver a publicar (pasos 4 a 7 de `publicar.md`); probar en el iPhone real.
-- **Siguiente paso:** publicar y probar en la Mac y el iPhone; luego visto bueno de la Etapa 3.
+- **Pendiente:** decidir qué hacer con el botón Sincronizar (en GitHub Pages no hay servidor) y con el proyecto de Cloudflare que quedó a medias; probar en el iPhone.
+- **Siguiente paso:** probar en la Mac y el iPhone desde GitHub Pages; luego visto bueno de la Etapa 3.
 
 ## Reglas de esta bitácora
 
@@ -20,6 +20,13 @@
 - Nunca montos, cuotas ni datos privados.
 
 ## Historial
+
+### 2026-12-16 (Perú) — Cambio a GitHub Pages público
+
+- **Decisión de Jhoufran:** detuvo la publicación en Cloudflare. La página es simple y de organización personal, así que la hizo pública en GitHub con GitHub Pages (como loch cuotas). Los proyectos con fines de lucro siguen privados.
+- **Comprobado:** el repositorio es público y GitHub Pages responde. No hay datos, copias, fotos ni montos en los archivos; el correo de autor sí aparece en los commits.
+- **Consecuencia:** GitHub Pages solo sirve archivos; no puede guardar datos. La página funciona y guarda en cada aparato, pero la sincronización Mac–iPhone no funciona ahí. Para pasar datos: Exportar copia e Importar copia.
+- **Quedó en Cloudflare:** proyecto Pages `arbol-de-metas` (protegido con Access, solo su correo), base D1 vacía y Zero Trust con plan gratis.
 
 ### 2026-12-15 06:48 (Perú) — Proyecto de Cloudflare Pages creado
 
