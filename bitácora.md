@@ -21,6 +21,11 @@
 
 ## Historial
 
+### 2026-12-16 (Perú) — Página publicada abre en Mac y iPhone
+
+- **Probado por Jhoufran:** entró con Access y la página abre bien en la Mac y en el iPhone (vacía, sin datos todavía).
+- **Pendiente:** importar datos en la Mac, activar la sincronización y probarla en la app instalada del iPhone.
+
 ### 2026-12-16 16:50 (Perú) — Vuelta a Cloudflare y configuración terminada
 
 - **Pedido:** tras entender que GitHub Pages no puede guardar datos, Jhoufran eligió seguir con Cloudflare para sincronizar.
