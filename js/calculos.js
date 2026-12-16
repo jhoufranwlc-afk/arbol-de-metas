@@ -24,6 +24,19 @@ const cuotasHechas=(d,s)=>d.cuota?Math.min(+d.cuotas||1e9,Math.floor(pagadoDeuda
 const avanceDeuda=(d,s)=>totalDeuda(d)?Math.min(1,pagadoDeuda(d,s)/totalDeuda(d)):0;
 const textoDeuda=(d,s)=>totalDeuda(d)&&d.previas!=null?`${cuotasHechas(d,s)} de ${num(d.cuotas)} cuotas`:d.cuota?`${num(d.cuota)} soles al mes`:'Completa los datos';
 
+/* Interés de una deuda en cuotas mensuales fijas: busca la tasa mensual con la que esas cuotas pagan justo lo prestado.
+   Devuelve la tasa anual (0.25 = 25 %), 0 si no hay interés y null si falta la cuota, el total de cuotas o lo prestado. */
+function teaDeuda(d){const P=+d.prestado,c=+d.cuota,n=+d.cuotas;if(!(P>0&&c>0&&n>0))return null;if(c*n<=P)return 0;
+ const va=r=>c*(1-(1+r)**-n)/r;let a=1e-9,b=1;while(va(b)>P&&b<1e6)b*=2;for(let k=0;k<200;k++){const m=(a+b)/2;va(m)>P?a=m:b=m}return(1+(a+b)/2)**12-1}
+const datosCompletos=d=>+d.cuota>0&&+d.cuotas>0&&d.previas!=null&&+d.prestado>0;
+/* Sapo principal: entre las deudas sin terminar, la de mayor interés. Solo con dos o más deudas y todas con sus datos completos.
+   sumaDe(id) = suma de los pagos registrados. Devuelve {d, tea} o, si no se puede elegir, {falta:[deudas sin datos]}. */
+function sapoPrincipal(ds,sumaDe){const vivas=ds.filter(d=>avanceDeuda(d,sumaDe(d.id))<1),falta=vivas.filter(d=>!datosCompletos(d));
+ if(vivas.length<2||falta.length)return{falta};
+ const con=vivas.map(d=>({d,tea:teaDeuda(d),saldo:totalDeuda(d)-pagadoDeuda(d,sumaDe(d.id))})).sort((x,y)=>y.tea-x.tea||y.saldo-x.saldo);
+ return con[0].tea>0?{d:con[0].d,tea:con[0].tea}:{falta:[]}}
+const pctTexto=t=>num(Math.round(t*1000)/10)+' %';
+
 /* ---------- tiempo ---------- */
 const enAnios=(n,hoy=new Date())=>{const d=new Date(hoy);d.setFullYear(d.getFullYear()+n);return d};
 /* Fila de la línea de tiempo: 1 = dentro de un año. 0 = sin fecha. */
@@ -37,4 +50,4 @@ function ritmoMeta(m,s,rs,hoy=new Date()){if(!+m.total)return'Todavía no hay mo
  if(rs.length>1){const d=(hoy.getTime()-deIso(rs[rs.length-1].fecha))/864e5;if(d>=14&&s>0){const q=falta/(s/d);return f+(q<60?`A tu ritmo, llegas en unos ${Math.ceil(q)} días.`:`A tu ritmo, llegas en unos ${Math.ceil(q/30.4)} meses.`)}}
  return f+'Con una fecha límite te digo cuánto avanzar cada mes o semana.'}
 
-if(typeof module==='object'&&module.exports)module.exports={esc,num,iso,deIso,leg,uni,monto,sumaDe,avanceMeta,textoMeta,totalDeuda,pagadoDeuda,cuotasHechas,avanceDeuda,textoDeuda,enAnios,filaAnio,estadoDeuda,ritmoMeta};
+if(typeof module==='object'&&module.exports)module.exports={esc,num,iso,deIso,leg,uni,monto,sumaDe,avanceMeta,textoMeta,totalDeuda,pagadoDeuda,cuotasHechas,avanceDeuda,textoDeuda,enAnios,filaAnio,estadoDeuda,ritmoMeta,teaDeuda,datosCompletos,sapoPrincipal,pctTexto};

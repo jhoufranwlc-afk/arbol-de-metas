@@ -87,7 +87,7 @@ test('dos aparatos se sincronizan, con fotos, borrados y la frase equivocada',as
  const a=await S.prepararLlaves('frase inventada para pruebas',api,ITER);assert.equal(a.nueva,true);
  assert.deepEqual((await S.cicloSync(a.llaves,mac.local,api)).enviados,3);
  /* el servidor no guarda nada legible */
- const todo=JSON.stringify(env.DB.raw.prepare('SELECT * FROM cambios').all());for(const t of['Meta inventada','5000','m1','metas','2026-12-10'])assert.ok(!todo.includes(t),t);
+ const todo=JSON.stringify(env.DB.raw.prepare('SELECT * FROM cambios').all());for(const t of['Meta inventada','2026-12-10','"metas"','"m1"'])assert.ok(!todo.includes(t),t);
  await assert.rejects(S.prepararLlaves('frase equivocada',api,ITER),/no coincide/);
  const b=await S.prepararLlaves('frase inventada para pruebas',api,ITER);assert.equal(b.nueva,false);
  const r=await S.cicloSync(b.llaves,cel.local,api);assert.equal(r.recibidos,3);

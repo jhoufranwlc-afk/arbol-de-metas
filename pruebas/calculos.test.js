@@ -104,3 +104,27 @@ test('leer montos escritos a mano', ()=>{
  assert.ok(Number.isNaN(c.monto('abc')));
  assert.ok(Number.isNaN(c.monto('')));
 });
+
+test('interés de una deuda: tasa anual a partir de lo prestado, la cuota y las cuotas', ()=>{
+ // préstamo de 1,000 a 12 cuotas de 100: unos 35 % al año (2.9 % al mes)
+ const t=c.teaDeuda({prestado:1000,cuota:100,cuotas:12});
+ assert.ok(t>.40&&t<.43,'tasa '+t);
+ assert.equal(c.teaDeuda({prestado:1200,cuota:100,cuotas:12}),0);
+ assert.equal(c.teaDeuda({cuota:100,cuotas:12}),null);
+ assert.equal(c.teaDeuda({prestado:1000,cuota:null,cuotas:12}),null);
+});
+
+test('sapo principal: la deuda con más interés, solo con datos completos', ()=>{
+ const a={id:'a',nombre:'A',prestado:1000,cuota:100,cuotas:12,previas:0},b={id:'b',nombre:'B',prestado:1000,cuota:95,cuotas:12,previas:0};
+ const nada=()=>0;
+ assert.equal(c.sapoPrincipal([a,b],nada).d,a);
+ assert.equal(c.sapoPrincipal([a],nada).d,undefined,'con una sola deuda no hay corona');
+ const sinDato={...b,prestado:null};
+ const r=c.sapoPrincipal([a,sinDato],nada);
+ assert.equal(r.d,undefined);assert.deepEqual(r.falta,[sinDato]);
+ // una deuda ya pagada no cuenta
+ const pagada={...a,id:'p',previas:12};
+ assert.equal(c.sapoPrincipal([pagada,b,{...b,id:'c',cuota:90}],nada).d.id,'b');
+ // sin intereses no hay corona
+ assert.equal(c.sapoPrincipal([{...a,prestado:1200},{...b,prestado:1140}],nada).d,undefined);
+});
