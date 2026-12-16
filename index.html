@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Mi árbol">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head><body>
-<header><h1>Mi árbol de metas</h1><p><b id="tSoles">0 soles</b>juntados</p><p><b id="tDias">0 días</b>cumplidos</p><p><b id="tCuotas">0 soles</b>en cuotas al mes</p><button id="bGastos" class="dato" aria-label="Gastos fijos del mes: ver y editar"><b id="tGastos">0 soles</b>gastos fijos al mes</button><button id="nueva" class="go">Nueva meta</button><button id="nuevaD">Nueva deuda</button><div class="copias"><button id="exportar">Exportar copia</button><button id="importar">Importar copia</button><button id="sync">Sincronizar</button><input id="iFile" type="file" accept="application/json,.json" hidden aria-label="Elegir copia"></div></header>
+<header><h1>Mi árbol de metas</h1><p><b id="tSoles">0 soles</b>juntados</p><p><b id="tDias">0 días</b>cumplidos</p><p><b id="tCuotas">0 soles</b>en cuotas al mes</p><p id="pRacha"><b id="tRacha">0 semanas</b><span id="tRachaTxt">de racha</span></p><button id="bGastos" class="dato" aria-label="Gastos fijos del mes: ver y editar"><b id="tGastos">0 soles</b>gastos fijos al mes</button><button id="nueva" class="go">Nueva meta</button><button id="nuevaD">Nueva deuda</button><div class="copias"><button id="exportar">Exportar copia</button><button id="importar">Importar copia</button><button id="sync">Sincronizar</button><input id="iFile" type="file" accept="application/json,.json" hidden aria-label="Elegir copia"></div></header>
 <p id="aviso" role="status" hidden></p>
 <main><svg id="fondo" aria-hidden="true"></svg><svg id="luz" aria-hidden="true"></svg><svg id="arbol" role="group" aria-label="Árbol con tus metas como frutos y sus raíces"></svg><svg id="tiros" aria-hidden="true"></svg><div id="vacio"><span id="vtxt">Despertando el árbol…</span></div></main>
 
@@ -63,6 +63,7 @@
 <p class="err" id="sErr" role="alert" hidden></p><div class="fila"><button type="button" data-cerrar>Cerrar</button><button class="go" id="sOk">Activar</button></div>
 <button type="button" class="txt" id="sEntrar" hidden>Entrar de nuevo con tu correo</button>
 <button type="button" class="txt" id="sApagar" hidden>Dejar de sincronizar en este aparato</button></form></dialog>
+<div id="fiesta" hidden><svg id="fChispas" aria-hidden="true" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice"></svg><div class="tarjeta" role="alertdialog" aria-labelledby="fTit" aria-describedby="fTxt"><h2 id="fTit"></h2><p id="fTxt"></p><button id="fOk" class="go">Seguir</button></div></div>
 <div id="toast" role="status" hidden><span id="toTxt"></span><button id="toUndo">Deshacer</button></div>
 
 <script src="js/calculos.js"></script>

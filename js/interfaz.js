@@ -17,12 +17,29 @@ const error=(id,t)=>{$(id).textContent=t;$(id).hidden=false};
 $('fRegar').onsubmit=async e=>{e.preventDefault();const m=docs.find(x=>x.id===regando);if(!m)return;const f=$('rFecha').value,v=m.tipo==='soles'?monto($('rMonto').value):1;
  if(!(v>0))return error('rErr','Escribe un monto mayor que cero, por ejemplo 50.');if(!f||f>iso(new Date()))return error('rErr','Elige una fecha de hoy o anterior.');
  const id=m.tipo==='soles'?nid():m.id+'_'+f,yaPagada=m.clase==='deuda'&&deudaTerminada(m,suma(m.id));if(m.tipo!=='soles'&&regs.some(r=>r.id===id))return error('rErr','Ese día ya está marcado. Elige otra fecha.');
- $('rOk').disabled=true;const antes=pct(m);
+ $('rOk').disabled=true;const antes=pct(m),rAntes=racha(regs.map(r=>r.fecha)).n;
  try{await guardar('registros',id,{meta:m.id,valor:v,fecha:f,nota:$('rNota').value.trim(),ts:Date.now()});$('dRegar').close();if(m.clase==='deuda'){const ya=abierta;cerrar();if(!quieto)setTimeout(()=>golpe(m.id),ya?520:60)}else animar(m.id,antes);
   if(m.clase==='deuda'&&!yaPagada&&deudaTerminada(m,suma(m.id))){const sig=m.destino?null:siguienteMeta(metas,suma),d=docs.find(x=>x.id===m.id);
    if(sig)await guardar('metas',m.id,{...limpia(d),destino:sig.id});
+   setTimeout(()=>celebrar('¡Sapo tragado!',`Terminaste de pagar ${m.nombre}. Ya no ataca a tu árbol.${sig&&+m.cuota?` Sus ${num(m.cuota)} soles al mes ahora riegan ${sig.nombre}.`:''}`),quieto?0:2200);
    toast(`¡Sapo tragado! Terminaste de pagar ${m.nombre}.${sig&&+m.cuota?` Sus ${num(m.cuota)} soles al mes pasan a ${sig.nombre}.`:''}`,()=>borrar('registros',id));return}
+  fiesta(m,antes,rAntes);
   toast(m.clase==='deuda'?`Mordisco al sapo: ${num(v)} soles a ${m.nombre}`:m.tipo==='soles'?`${num(v)} soles para ${m.nombre}`:`Día cumplido: ${m.nombre}`,()=>borrar('registros',id))}catch{error('rErr',falla)}finally{$('rOk').disabled=false}};
+
+/* ---------- celebración ---------- */
+const COLORES=['#ffcf3f','#5fd38a','#7be0ff','#ff9eb0','#fff5d9','#1fe39a'];
+function celebrar(tit,txt){$('fTit').textContent=tit;$('fTxt').textContent=txt;
+ $('fChispas').innerHTML=quieto?'':Array.from({length:46},(_,i)=>{const a=Math.random()*6.283,r=220+Math.random()*300,c=COLORES[i%COLORES.length];
+  return`<g style="--dx:${(Math.cos(a)*r).toFixed()}px;--dy:${(Math.sin(a)*r-120).toFixed()}px;--g:${(Math.random()*720-360).toFixed()}deg;--t:${(1.4+Math.random()*1.2).toFixed(2)}s;--e:${(Math.random()*.25).toFixed(2)}s">${i%3?`<use href="#hj" fill="${c}" transform="scale(.5)"/>`:`<circle r="${(5+Math.random()*7).toFixed()}" fill="${c}"/>`}</g>`}).join('');
+ $('fiesta').hidden=false;$('fOk').focus()}
+$('fOk').onclick=()=>{$('fiesta').hidden=true;$('fChispas').innerHTML=''};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fiesta').hidden)$('fOk').click()});
+/* Elige qué celebrar después de un registro: meta cumplida, hito de avance o hito de racha. */
+function fiesta(m,antes,rAntes){const p=m.clase==='deuda'?pctD(m):pct(m),h=m.clase==='deuda'?null:hitoAvance(antes,p),ra=racha(regs.map(r=>r.fecha)),hr=ra.n>rAntes&&hitoRacha(ra.n);
+ const ir=(t,x)=>setTimeout(()=>celebrar(t,x),quieto?0:2700);
+ if(h===1)return ir('¡Fruto maduro!',`Cumpliste «${m.nombre}». Todo lo que regaste dio fruto.`);
+ if(hr)return ir(`¡${num(ra.n)} semanas seguidas!`,'Cada semana le diste agua a tu árbol. Sigue así, la constancia es la que hace crecer los frutos.');
+ if(h)return ir(`¡${h*100} % de «${m.nombre}»!`,h===.5?'Ya vas por la mitad del camino.':h===.75?'Ya falta poco: el fruto empieza a madurar.':'Primer cuarto cumplido. El fruto ya tiene color.')}
 
 /* ---------- detalle ---------- */
 function abrir(m,el){if(!m)return;abierta=m.id;origen=el?.id;const c=el?.querySelector('.foco')?.getBoundingClientRect(),z=$('zoom');

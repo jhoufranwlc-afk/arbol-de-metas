@@ -148,3 +148,24 @@ test('cuota liberada: la deuda pagada pasa su cuota a una meta', ()=>{
  assert.equal(c.conLiberado(1000,200,HOY),'mayo de 2027');
  assert.equal(c.conLiberado(0,200,HOY),null);
 });
+
+test('racha: semanas seguidas con algún registro', ()=>{
+ // HOY = martes 15 de diciembre de 2026; su semana empieza el lunes 14
+ assert.deepEqual(c.racha([],HOY),{n:0,falta:false,mejor:0});
+ assert.deepEqual(c.racha(['2026-12-14','2026-12-08','2026-12-01'],HOY),{n:3,falta:false,mejor:3});
+ // esta semana todavía sin registro: la racha sigue viva desde la pasada
+ assert.deepEqual(c.racha(['2026-12-08','2026-12-03'],HOY),{n:2,falta:true,mejor:2});
+ // una semana sin nada corta la racha
+ assert.deepEqual(c.racha(['2026-12-15','2026-12-01','2026-11-24','2026-11-17'],HOY),{n:1,falta:false,mejor:3});
+ // dos registros en la misma semana cuentan una vez; domingo y lunes son semanas distintas
+ assert.equal(c.racha(['2026-12-14','2026-12-13','2026-12-13'],HOY).n,2);
+ assert.equal(c.hitoRacha(4),true);assert.equal(c.hitoRacha(5),false);assert.equal(c.hitoRacha(104),true);
+});
+
+test('celebración: hitos de avance de una meta', ()=>{
+ assert.equal(c.hitoAvance(.2,.3),.25);
+ assert.equal(c.hitoAvance(.2,.8),.75,'si salta varios, celebra el más alto');
+ assert.equal(c.hitoAvance(.9,1),1);
+ assert.equal(c.hitoAvance(.3,.4),null);
+ assert.equal(c.hitoAvance(1,1),null);
+});

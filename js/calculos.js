@@ -48,6 +48,19 @@ function liberadoPara(id,ds,sumaDe){const de=ds.filter(d=>d.destino===id&&deudaT
 /* Mes en que se llega a una meta solo con lo liberado. */
 function conLiberado(falta,porMes,hoy=new Date()){if(!(porMes>0)||!(falta>0))return null;const e=new Date(hoy);e.setDate(1);e.setMonth(e.getMonth()+Math.ceil(falta/porMes));return e.toLocaleDateString('es-PE',{month:'long',year:'numeric'})}
 
+/* ---------- racha y celebración ---------- */
+/* Lunes de la semana de una fecha, como número de semana desde 1970 (para contar semanas seguidas). */
+const semana=f=>{const d=deIso(f);d.setDate(d.getDate()-(d.getDay()+6)%7);return Math.round(d.getTime()/6048e5)};
+/* Racha: semanas seguidas con al menos un registro, contando hasta esta semana.
+   Si esta semana aún no hay nada, la racha sigue viva desde la semana pasada (falta = true). mejor = la racha más larga. */
+function racha(fechas,hoy=new Date()){const s=new Set(fechas.map(semana)),h=semana(iso(hoy));let n=0,k=s.has(h)?h:h-1;while(s.has(k)){n++;k--}
+ let mejor=0,run=0,prev=null;for(const w of[...s].sort((a,b)=>a-b)){run=prev!=null&&w===prev+1?run+1:1;mejor=Math.max(mejor,run);prev=w}
+ return{n,falta:n>0&&!s.has(h),mejor}}
+const HITOS_RACHA=[4,8,12,26,52];
+const hitoRacha=n=>HITOS_RACHA.includes(n)||n>52&&n%52===0;
+/* Hito de avance que se cruzó al aportar: 0.25, 0.5, 0.75 o 1; null si ninguno. */
+const hitoAvance=(antes,despues)=>[1,.75,.5,.25].find(h=>antes<h&&despues>=h)??null;
+
 /* ---------- gastos fijos ---------- */
 /* Lo que sale cada mes: gastos fijos más las cuotas de las deudas que siguen vivas. */
 const totalGastos=gs=>gs.reduce((a,g)=>a+(+g.monto||0),0);
@@ -65,4 +78,4 @@ function ritmoMeta(m,s,rs,hoy=new Date()){if(!+m.total)return'Todavía no hay mo
  if(rs.length>1){const d=(hoy.getTime()-deIso(rs[rs.length-1].fecha))/864e5;if(d>=14&&s>0){const q=falta/(s/d);return f+(q<60?`A tu ritmo, llegas en unos ${Math.ceil(q)} días.`:`A tu ritmo, llegas en unos ${Math.ceil(q/30.4)} meses.`)}}
  return f+'Con una fecha límite te digo cuánto avanzar cada mes o semana.'}
 
-if(typeof module==='object'&&module.exports)module.exports={esc,num,iso,deIso,leg,uni,monto,sumaDe,avanceMeta,textoMeta,totalDeuda,pagadoDeuda,cuotasHechas,avanceDeuda,textoDeuda,enAnios,filaAnio,estadoDeuda,ritmoMeta,teaDeuda,datosCompletos,sapoPrincipal,pctTexto,totalGastos,deudaTerminada,siguienteMeta,liberadoPara,conLiberado};
+if(typeof module==='object'&&module.exports)module.exports={esc,num,iso,deIso,leg,uni,monto,sumaDe,avanceMeta,textoMeta,totalDeuda,pagadoDeuda,cuotasHechas,avanceDeuda,textoDeuda,enAnios,filaAnio,estadoDeuda,ritmoMeta,teaDeuda,datosCompletos,sapoPrincipal,pctTexto,totalGastos,deudaTerminada,siguienteMeta,liberadoPara,conLiberado,semana,racha,hitoRacha,hitoAvance};

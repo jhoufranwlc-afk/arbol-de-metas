@@ -73,5 +73,12 @@ dialog::backdrop{background:#03120fcc}dialog h2{font-size:28px}
 .fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.fila button{flex:1 1 auto}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .err{color:#ffb8a8;font-weight:700;margin:10px 0 0}
+#fiesta{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#01080acc;padding:16px}
+#fChispas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fChispas g{opacity:0;animation:vuela var(--t) cubic-bezier(.15,.7,.3,1) var(--e) forwards}
+@keyframes vuela{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 260px)) rotate(var(--g))}}
+#fiesta .tarjeta{position:relative;background:var(--panel);border:2px solid var(--go);border-radius:24px;padding:26px;max-width:420px;text-align:center;box-shadow:0 0 80px #1fe39a55;animation:aparece .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes aparece{from{transform:scale(.6);opacity:0}}
+#fiesta h2{font-size:clamp(32px,7vw,44px);color:var(--go)}#fiesta p{font-size:18px}
 #toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:9;background:#fff5d9;color:#1d2b12;border-radius:14px;padding:8px 10px 8px 18px;display:flex;align-items:center;gap:8px;font-weight:700;width:max-content;max-width:calc(100vw - 24px)}
 #toast button{background:none;color:inherit;text-decoration:underline}
